@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# build output
+.next/
+out/
+dist/
+build/
+bin/
+*.tsbuildinfo
+
+# test output
+coverage/
+
+# Go
+/apps/api/tmp/
+
+# env files (never commit real values; .env.example is tracked)
+.env
+.env.local
+.env.*.local
+
+# editor / OS
+.DS_Store
+*.log
