@@ -7,10 +7,9 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/restaurant-saas/api/internal/app"
 	"github.com/restaurant-saas/api/internal/config"
 	"github.com/restaurant-saas/api/internal/db"
-	"github.com/restaurant-saas/api/internal/db/sqlc"
-	"github.com/restaurant-saas/api/internal/health"
 	"github.com/restaurant-saas/api/internal/server"
 )
 
@@ -38,12 +37,10 @@ func run() error {
 	}
 	defer pool.Close()
 
-	healthHandler := health.NewHandler(db.NewChecker(sqlc.New(pool)), logger)
-
-	router := server.NewRouter(server.Deps{
-		Logger: logger,
-		Health: healthHandler,
-	})
+	router, err := app.NewRouter(pool, cfg, logger)
+	if err != nil {
+		return err
+	}
 
 	return server.New(cfg.HTTPAddr(), router, logger).Run(ctx)
 }

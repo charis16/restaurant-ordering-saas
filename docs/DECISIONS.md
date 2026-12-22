@@ -123,6 +123,25 @@ Keputusan berstatus **Accepted** wajib diikuti. **Proposed** belum final. Jangan
 **Reason:** Guest ordering mengharuskan context binding yang aman tanpa akun customer.  
 **Impact:** `PRD.md`, `API.md`, `SECURITY.md`, dan `AI-INSTRUCTIONS.md` menegaskan pemisahan guest ordering vs autentikasi merchant.
 
+## ADR-022 — RBAC model
+**Status:** Accepted  
+**Decision:** Role dievaluasi sebagai **per-permission matrix**: setiap role (`OWNER`, `MANAGER`, `STAFF`) dipetakan ke sekumpulan permission tenant-scoped (`tenant:view`, `tenant:manage`, `outlet:view`, `outlet:manage`, `member:view`, `member:manage`) yang dikembalikan ke client bersama membership. Permission dicek di backend pada setiap operasi merchant.  
+**Reason:** Guard berbasis permission lebih mudah diperluas (permission baru, role baru) tanpa mengubah setiap handler, dan UI dapat menyesuaikan diri dari daftar permission yang sama tanpa menduplikasi logika role.  
+**Alternatives rejected:** Hard-coded role check per handler (duplikasi dan sulit diperluas); policy engine eksternal (berlebihan untuk MVP).  
+**Impact:** `SECURITY.md` §3 memuat matrix final; `roles` (`apps/api/internal/roles`) adalah satu-satunya sumber kebenaran; frontend memakai daftar permission untuk menyembunyikan aksi, bukan sebagai pengganti otorisasi.
+
+## ADR-023 — Tenant provisioning
+**Status:** Accepted  
+**Decision:** Tenant dibuat dan disuspend melalui **Platform Admin API** (`POST/GET/PATCH /platform/tenants`), bukan self-service signup. Platform admin juga membuat user platform admin baru (`POST /platform/users`).  
+**Reason:** Selaras dengan ADR-019 (tanpa billing/self-signup di MVP) dan menjaga pembuatan tenant tetap terkontrol.  
+**Impact:** `API.md` §3–§4; tenant tidak dibungkus pendaftaran publik; user pertama sebuah tenant dihubungkan oleh platform admin.
+
+## ADR-024 — Password reset
+**Status:** Deferred  
+**Decision:** Fitur lupa/reset password (`POST /auth/forgot-password`, `POST /auth/reset-password`) **tidak diimplementasikan** pada Phase 2 dan ditunda. Endpoint-nya tetap terdaftar di `API.md` sebagai belum tersedia.  
+**Reason:** Memerlukan keputusan pengiriman email/kanal reset yang belum ditetapkan; bukan penghalang untuk fondasi auth dan multi-tenant.  
+**Impact:** `API.md` §3 menandai endpoint sebagai Deferred; `SECURITY.md` §2 tetap mewajibkan rate limit reset password saat fitur ini dibuat.
+
 ## Change process
 
 Setiap perubahan keputusan harus mencatat:
@@ -149,3 +168,6 @@ Setiap perubahan keputusan harus mencatat:
 | 2026-12-22 | ADR-005 | Proposed → Accepted: modular monolith. |
 | 2026-12-22 | ADR-007 | Chi di-Accept sebagai HTTP router. |
 | 2026-12-22 | ADR-008 | sqlc dan golang-migrate di-Accept. |
+| 2026-12-22 | ADR-022 | Added (Accepted): RBAC sebagai per-permission matrix; permission dicek di backend per operasi merchant. |
+| 2026-12-22 | ADR-023 | Added (Accepted): tenant provisioning via Platform Admin API (tanpa self-signup). |
+| 2026-12-22 | ADR-024 | Added (Deferred): forgot/reset password ditunda, tidak diimplementasikan di Phase 2. |
