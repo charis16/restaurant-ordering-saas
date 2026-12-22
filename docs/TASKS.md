@@ -34,13 +34,14 @@ Work in order. Do not start later phases while a blocking decision or acceptance
 
 ## Phase 2 — Auth and tenant foundation
 
-- [ ] User model and login.
-- [ ] Session handling.
-- [ ] Tenant membership.
-- [ ] Outlet membership.
-- [ ] Role/permission guards.
-- [ ] Tenant-scoped query helpers.
-- [ ] Cross-tenant integration tests.
+- [x] User model and login.
+- [x] Session handling.
+- [x] Tenant membership.
+- [x] Outlet membership.
+- [x] Role/permission guards.
+- [x] Tenant-scoped query helpers.
+- [x] Cross-tenant integration tests.
+- [x] Security review: CSRF/Origin validation, refresh-rotation concurrency test, provisioning password-policy test.
 
 **Exit:** Tenant A cannot access Tenant B data.
 

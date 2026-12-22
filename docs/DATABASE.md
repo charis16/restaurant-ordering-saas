@@ -3,7 +3,8 @@
 **Database:** PostgreSQL  
 **Data access:** sqlc  
 **Migrations:** golang-migrate  
-**Status:** logical schema baseline; nama kolom/tipe final mengikuti migration.
+**Status:** logical schema baseline; nama kolom/tipe final mengikuti migration.  
+**Implemented:** tabel identitas/tenancy Phase 2 (`tenants`, `users`, `tenant_memberships`, `outlets`, `outlet_memberships`, `refresh_tokens`, `audit_logs`) sudah ada di migration `000002_identity_tenancy`; entitas katalog/order/payment masih desain.
 
 ## 1. Konvensi
 
@@ -30,6 +31,7 @@
 - `email` (unique, normalized lowercase)
 - `password_hash`
 - `status`
+- `is_platform_admin` (platform-scope flag; **bukan** tenant role — tidak memberi akses data tenant dengan sendirinya, lihat ADR-022)
 - `created_at`, `updated_at`
 
 ### tenant_memberships
@@ -54,8 +56,17 @@
 - `id`
 - `outlet_id`
 - `user_id`
-- `role` or permission profile
+- **Access grant only** — tidak ada kolom role: role tinggal di `tenant_memberships` sebagai satu sumber kebenaran (lihat ADR-022). Baris di sini mempersempit MANAGER/STAFF ke outlet tertentu.
 - unique `(outlet_id, user_id)`
+
+### refresh_tokens
+- `id`
+- `user_id`
+- `token_hash` (SHA-256 hex; token mentah tidak pernah disimpan)
+- `issued_at`, `expires_at`, `revoked_at` (nullable)
+- `replaced_by_id` (self-reference saat rotasi)
+- unique `token_hash`
+- Rotasi: setiap refresh menerbitkan token baru dan menandai yang lama `revoked_at`; pemakaian ulang token yang sudah dirotasi mencabut seluruh token user (deteksi reuse, ADR-018).
 
 ### categories
 - `id`, `tenant_id`, `outlet_id` (nullable only if tenant-wide catalog is explicitly supported)
@@ -140,7 +151,7 @@
 
 ```text
 Tenant
- ├── TenantMembership ── User
+ ├── TenantMembership ── User ── RefreshToken
  ├── Outlet
  │    ├── OutletMembership ── User
  │    ├── Category ── MenuItem
@@ -154,6 +165,8 @@ Tenant
 
 Minimum indexes:
 - `tenant_memberships(user_id, tenant_id)`
+- `outlet_memberships(user_id, outlet_id)`
+- `refresh_tokens(user_id, expires_at DESC)`
 - `outlets(tenant_id, status)`
 - `categories(outlet_id, is_active, sort_order)`
 - `menu_items(outlet_id, is_active, is_available, sort_order)`
@@ -169,6 +182,7 @@ Minimum indexes:
 - `payments(order_id, status)`
 - `payment_events(provider_event_id)`
 - `audit_logs(tenant_id, created_at DESC)`
+- `audit_logs(action, created_at DESC)`
 
 ## 5. Integrity and constraints
 
@@ -200,3 +214,10 @@ Minimum indexes:
 - Seed data must be safe to run repeatedly.
 - Do not use production customer/order data in local seed.
 - Review destructive migrations before execution.
+
+## 8. Migrations applied
+
+| Version | Nama | Isi |
+|---|---|---|
+| 000001 | `init` | Baseline: `CREATE EXTENSION pgcrypto` untuk `gen_random_uuid()`; belum ada tabel domain. |
+| 000002 | `identity_tenancy` | Enum `tenant_status`, `user_status`, `outlet_status`, `membership_role`, `membership_status`; tabel `tenants`, `users`, `tenant_memberships`, `outlets`, `outlet_memberships`, `refresh_tokens`, `audit_logs` beserta constraint dan index Phase 2. |

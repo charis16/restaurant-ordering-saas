@@ -43,6 +43,10 @@ services:
       APP_ENV: development
       HTTP_PORT: "8080"
       DATABASE_URL: postgres://${POSTGRES_USER:-restaurant}:${POSTGRES_PASSWORD:-restaurant}@db:5432/${POSTGRES_DB:-restaurant}?sslmode=disable
+      # Dev-only fallback secret; production sets AUTH_JWT_SECRET out of band.
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-dev-insecure-jwt-secret-change-me-please}
+      AUTH_COOKIE_SECURE: "false"
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost}
     depends_on:
       db:
         condition: service_healthy

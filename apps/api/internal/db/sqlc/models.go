@@ -3,3 +3,291 @@
 //   sqlc v1.31.1
 
 package sqlc
+
+import (
+	"database/sql/driver"
+	"fmt"
+
+	"github.com/jackc/pgx/v5/pgtype"
+)
+
+type MembershipRole string
+
+const (
+	MembershipRoleOWNER   MembershipRole = "OWNER"
+	MembershipRoleMANAGER MembershipRole = "MANAGER"
+	MembershipRoleSTAFF   MembershipRole = "STAFF"
+)
+
+func (e *MembershipRole) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = MembershipRole(s)
+	case string:
+		*e = MembershipRole(s)
+	default:
+		return fmt.Errorf("unsupported scan type for MembershipRole: %T", src)
+	}
+	return nil
+}
+
+type NullMembershipRole struct {
+	MembershipRole MembershipRole `json:"membership_role"`
+	Valid          bool           `json:"valid"` // Valid is true if MembershipRole is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullMembershipRole) Scan(value interface{}) error {
+	if value == nil {
+		ns.MembershipRole, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.MembershipRole.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullMembershipRole) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.MembershipRole), nil
+}
+
+type MembershipStatus string
+
+const (
+	MembershipStatusACTIVE    MembershipStatus = "ACTIVE"
+	MembershipStatusSUSPENDED MembershipStatus = "SUSPENDED"
+)
+
+func (e *MembershipStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = MembershipStatus(s)
+	case string:
+		*e = MembershipStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for MembershipStatus: %T", src)
+	}
+	return nil
+}
+
+type NullMembershipStatus struct {
+	MembershipStatus MembershipStatus `json:"membership_status"`
+	Valid            bool             `json:"valid"` // Valid is true if MembershipStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullMembershipStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.MembershipStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.MembershipStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullMembershipStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.MembershipStatus), nil
+}
+
+type OutletStatus string
+
+const (
+	OutletStatusACTIVE   OutletStatus = "ACTIVE"
+	OutletStatusINACTIVE OutletStatus = "INACTIVE"
+)
+
+func (e *OutletStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = OutletStatus(s)
+	case string:
+		*e = OutletStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for OutletStatus: %T", src)
+	}
+	return nil
+}
+
+type NullOutletStatus struct {
+	OutletStatus OutletStatus `json:"outlet_status"`
+	Valid        bool         `json:"valid"` // Valid is true if OutletStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullOutletStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.OutletStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.OutletStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullOutletStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.OutletStatus), nil
+}
+
+type TenantStatus string
+
+const (
+	TenantStatusACTIVE    TenantStatus = "ACTIVE"
+	TenantStatusSUSPENDED TenantStatus = "SUSPENDED"
+)
+
+func (e *TenantStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = TenantStatus(s)
+	case string:
+		*e = TenantStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for TenantStatus: %T", src)
+	}
+	return nil
+}
+
+type NullTenantStatus struct {
+	TenantStatus TenantStatus `json:"tenant_status"`
+	Valid        bool         `json:"valid"` // Valid is true if TenantStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullTenantStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.TenantStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.TenantStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullTenantStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.TenantStatus), nil
+}
+
+type UserStatus string
+
+const (
+	UserStatusACTIVE    UserStatus = "ACTIVE"
+	UserStatusSUSPENDED UserStatus = "SUSPENDED"
+)
+
+func (e *UserStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = UserStatus(s)
+	case string:
+		*e = UserStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for UserStatus: %T", src)
+	}
+	return nil
+}
+
+type NullUserStatus struct {
+	UserStatus UserStatus `json:"user_status"`
+	Valid      bool       `json:"valid"` // Valid is true if UserStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullUserStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.UserStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.UserStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullUserStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.UserStatus), nil
+}
+
+type AuditLog struct {
+	TenantID         pgtype.UUID        `json:"tenant_id"`
+	ActorUserID      pgtype.UUID        `json:"actor_user_id"`
+	ID               pgtype.UUID        `json:"id"`
+	Action           string             `json:"action"`
+	EntityType       string             `json:"entity_type"`
+	EntityID         pgtype.Text        `json:"entity_id"`
+	MetadataRedacted []byte             `json:"metadata_redacted"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+}
+
+type Outlet struct {
+	ID        pgtype.UUID        `json:"id"`
+	TenantID  pgtype.UUID        `json:"tenant_id"`
+	Name      string             `json:"name"`
+	Slug      string             `json:"slug"`
+	Timezone  string             `json:"timezone"`
+	Address   pgtype.Text        `json:"address"`
+	Status    OutletStatus       `json:"status"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
+type OutletMembership struct {
+	ID        pgtype.UUID        `json:"id"`
+	OutletID  pgtype.UUID        `json:"outlet_id"`
+	UserID    pgtype.UUID        `json:"user_id"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
+type RefreshToken struct {
+	ID           pgtype.UUID        `json:"id"`
+	UserID       pgtype.UUID        `json:"user_id"`
+	TokenHash    string             `json:"token_hash"`
+	IssuedAt     pgtype.Timestamptz `json:"issued_at"`
+	ExpiresAt    pgtype.Timestamptz `json:"expires_at"`
+	RevokedAt    pgtype.Timestamptz `json:"revoked_at"`
+	ReplacedByID pgtype.UUID        `json:"replaced_by_id"`
+}
+
+type Tenant struct {
+	ID        pgtype.UUID        `json:"id"`
+	Name      string             `json:"name"`
+	Slug      string             `json:"slug"`
+	Status    TenantStatus       `json:"status"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
+type TenantMembership struct {
+	ID        pgtype.UUID        `json:"id"`
+	TenantID  pgtype.UUID        `json:"tenant_id"`
+	UserID    pgtype.UUID        `json:"user_id"`
+	Role      MembershipRole     `json:"role"`
+	Status    MembershipStatus   `json:"status"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
+type User struct {
+	ID              pgtype.UUID        `json:"id"`
+	Name            string             `json:"name"`
+	Email           string             `json:"email"`
+	PasswordHash    string             `json:"password_hash"`
+	Status          UserStatus         `json:"status"`
+	IsPlatformAdmin bool               `json:"is_platform_admin"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
+}
