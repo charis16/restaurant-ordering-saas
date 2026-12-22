@@ -21,8 +21,8 @@ jobs:
       api: ${{ steps.filter.outputs.api }}
       shared: ${{ steps.filter.outputs.shared }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -56,9 +56,9 @@ jobs:
     env:
       DATABASE_URL: postgres://restaurant:restaurant@localhost:5432/restaurant?sslmode=disable
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: apps/api/go.mod
           cache-dependency-path: apps/api/go.sum
@@ -88,7 +88,7 @@ jobs:
         run: CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/server
 
       - name: API image build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: apps/api
           target: api
@@ -99,7 +99,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=api
 
       - name: Migrations image build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: apps/api
           target: migrate

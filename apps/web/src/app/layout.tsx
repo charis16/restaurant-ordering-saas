@@ -17,7 +17,9 @@ export const metadata: Metadata = {
   description: "Multi-tenant QR ordering platform for restaurants.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
