@@ -1,0 +1,125 @@
+name: CI · API
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-api-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect api changes
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.filter.outputs.api }}
+      shared: ${{ steps.filter.outputs.shared }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+            shared:
+              - 'packages/shared/**'
+
+  api-checks:
+    name: API checks
+    needs: changes
+    if: needs.changes.outputs.api == 'true' || needs.changes.outputs.shared == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: restaurant
+          POSTGRES_PASSWORD: restaurant
+          POSTGRES_DB: restaurant
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U restaurant -d restaurant"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://restaurant:restaurant@localhost:5432/restaurant?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+
+      - name: Format check
+        run: test -z "$(gofmt -l .)" || { echo "::error::gofmt found unformatted files"; gofmt -l .; exit 1; }
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Verify generated sqlc code is up to date
+        run: |
+          go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+          sqlc generate
+          git diff --exit-code -- internal/db/sqlc
+
+      - name: Validate migrations against PostgreSQL
+        run: |
+          go install -tags postgres github.com/golang-migrate/migrate/v4/cmd/migrate@v4.18.1
+          migrate -path db/migrations -database "$DATABASE_URL" up
+          migrate -path db/migrations -database "$DATABASE_URL" down -all
+
+      - name: Build server binary
+        run: CGO_ENABLED=0 go build -trimpath -o /dev/null ./cmd/server
+
+      - name: API image build
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/api
+          target: api
+          push: false
+          load: true
+          tags: restaurant-api:ci
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Migrations image build
+        uses: docker/build-push-action@v6
+        with:
+          context: apps/api
+          target: migrate
+          push: false
+          load: true
+          tags: restaurant-api-migrations:ci
+          cache-from: type=gha,scope=migrations
+          cache-to: type=gha,mode=max,scope=migrations
+
+  api-ci-gate:
+    name: api-ci-gate
+    needs: [changes, api-checks]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify api checks
+        run: |
+          result="${{ needs.api-checks.result }}"
+          echo "api-checks: $result"
+          case "$result" in
+            success|skipped) exit 0 ;;
+            *) echo "::error::api-ci-gate failed (api-checks: $result)"; exit 1 ;;
+          esac

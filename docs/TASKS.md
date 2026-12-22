@@ -25,6 +25,10 @@ Work in order. Do not start later phases while a blocking decision or acceptance
 - [x] Add health endpoint.
 - [x] Add `.env.example`.
 - [x] Add Docker Compose for local development.
+- [x] Production Docker targets: Next.js `standalone` runtime, API binary target, migrations image target.
+- [x] Production Docker Compose with internal data network and no published app/DB ports.
+- [x] Independent CI workflows: `ci-web.yml`, `ci-api.yml`, `ci-infra.yml`.
+- [x] Independent deploy workflows (disabled until approved): `web-deploy.yml`, `api-deploy.yml`.
 
 **Exit:** Both apps run locally; DB migration and health checks work.
 

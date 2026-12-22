@@ -1,0 +1,95 @@
+name: CI · Infra
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-infra-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect infra changes
+    runs-on: ubuntu-latest
+    outputs:
+      infra: ${{ steps.filter.outputs.infra }}
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            infra:
+              - 'nginx/**'
+              - 'docker-compose.yml'
+              - 'docker-compose.prod.yml'
+              - '.github/workflows/**'
+            docker:
+              - 'apps/web/Dockerfile'
+              - 'apps/web/.dockerignore'
+              - 'apps/api/Dockerfile'
+              - 'apps/api/.dockerignore'
+
+  infra-checks:
+    name: Infra checks
+    needs: changes
+    if: needs.changes.outputs.infra == 'true' || needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    env:
+      # Placeholders only: `docker compose config` requires the production
+      # variables to be present in order to render the file.
+      POSTGRES_USER: restaurant
+      POSTGRES_PASSWORD: restaurant
+      POSTGRES_DB: restaurant
+      API_IMAGE: ghcr.io/example/restaurant-api
+      WEB_IMAGE: ghcr.io/example/restaurant-web
+      MIGRATIONS_IMAGE: ghcr.io/example/restaurant-migrations
+      TAG: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate development compose file
+        run: docker compose -f docker-compose.yml config -q
+
+      - name: Validate production compose file
+        run: docker compose -f docker-compose.prod.yml config -q
+
+      - name: Validate Nginx configuration
+        run: |
+          docker run --rm \
+            --add-host api:127.0.0.1 \
+            --add-host web:127.0.0.1 \
+            -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            nginx:1.27-alpine nginx -t
+
+      - name: Lint Dockerfiles
+        run: |
+          docker buildx build --check ./apps/web
+          docker buildx build --check ./apps/api
+
+      - name: Lint workflows
+        run: |
+          docker run --rm -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint:1.7.7 -color
+
+  infra-ci-gate:
+    name: infra-ci-gate
+    needs: [changes, infra-checks]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify infra checks
+        run: |
+          result="${{ needs.infra-checks.result }}"
+          echo "infra-checks: $result"
+          case "$result" in
+            success|skipped) exit 0 ;;
+            *) echo "::error::infra-ci-gate failed (infra-checks: $result)"; exit 1 ;;
+          esac

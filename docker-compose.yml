@@ -38,6 +38,7 @@ services:
   api:
     build:
       context: ./apps/api
+      target: api
     environment:
       APP_ENV: development
       HTTP_PORT: "8080"
