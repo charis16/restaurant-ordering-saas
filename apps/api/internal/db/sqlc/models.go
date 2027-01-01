@@ -11,6 +11,138 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+type DiningSessionStatus string
+
+const (
+	DiningSessionStatusACTIVE  DiningSessionStatus = "ACTIVE"
+	DiningSessionStatusCLOSED  DiningSessionStatus = "CLOSED"
+	DiningSessionStatusEXPIRED DiningSessionStatus = "EXPIRED"
+)
+
+func (e *DiningSessionStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = DiningSessionStatus(s)
+	case string:
+		*e = DiningSessionStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for DiningSessionStatus: %T", src)
+	}
+	return nil
+}
+
+type NullDiningSessionStatus struct {
+	DiningSessionStatus DiningSessionStatus `json:"dining_session_status"`
+	Valid               bool                `json:"valid"` // Valid is true if DiningSessionStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullDiningSessionStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.DiningSessionStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.DiningSessionStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullDiningSessionStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.DiningSessionStatus), nil
+}
+
+type LocationOutletStatus string
+
+const (
+	LocationOutletStatusINVITED  LocationOutletStatus = "INVITED"
+	LocationOutletStatusACTIVE   LocationOutletStatus = "ACTIVE"
+	LocationOutletStatusDECLINED LocationOutletStatus = "DECLINED"
+	LocationOutletStatusREVOKED  LocationOutletStatus = "REVOKED"
+	LocationOutletStatusREMOVED  LocationOutletStatus = "REMOVED"
+	LocationOutletStatusEXPIRED  LocationOutletStatus = "EXPIRED"
+)
+
+func (e *LocationOutletStatus) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = LocationOutletStatus(s)
+	case string:
+		*e = LocationOutletStatus(s)
+	default:
+		return fmt.Errorf("unsupported scan type for LocationOutletStatus: %T", src)
+	}
+	return nil
+}
+
+type NullLocationOutletStatus struct {
+	LocationOutletStatus LocationOutletStatus `json:"location_outlet_status"`
+	Valid                bool                 `json:"valid"` // Valid is true if LocationOutletStatus is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullLocationOutletStatus) Scan(value interface{}) error {
+	if value == nil {
+		ns.LocationOutletStatus, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.LocationOutletStatus.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullLocationOutletStatus) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.LocationOutletStatus), nil
+}
+
+type LocationType string
+
+const (
+	LocationTypeTABLE   LocationType = "TABLE"
+	LocationTypeAREA    LocationType = "AREA"
+	LocationTypeCOUNTER LocationType = "COUNTER"
+)
+
+func (e *LocationType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = LocationType(s)
+	case string:
+		*e = LocationType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for LocationType: %T", src)
+	}
+	return nil
+}
+
+type NullLocationType struct {
+	LocationType LocationType `json:"location_type"`
+	Valid        bool         `json:"valid"` // Valid is true if LocationType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullLocationType) Scan(value interface{}) error {
+	if value == nil {
+		ns.LocationType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.LocationType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullLocationType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.LocationType), nil
+}
+
 type MembershipRole string
 
 const (
@@ -94,6 +226,48 @@ func (ns NullMembershipStatus) Value() (driver.Value, error) {
 		return nil, nil
 	}
 	return string(ns.MembershipStatus), nil
+}
+
+type OptionSelectionType string
+
+const (
+	OptionSelectionTypeSINGLE   OptionSelectionType = "SINGLE"
+	OptionSelectionTypeMULTIPLE OptionSelectionType = "MULTIPLE"
+)
+
+func (e *OptionSelectionType) Scan(src interface{}) error {
+	switch s := src.(type) {
+	case []byte:
+		*e = OptionSelectionType(s)
+	case string:
+		*e = OptionSelectionType(s)
+	default:
+		return fmt.Errorf("unsupported scan type for OptionSelectionType: %T", src)
+	}
+	return nil
+}
+
+type NullOptionSelectionType struct {
+	OptionSelectionType OptionSelectionType `json:"option_selection_type"`
+	Valid               bool                `json:"valid"` // Valid is true if OptionSelectionType is not NULL
+}
+
+// Scan implements the Scanner interface.
+func (ns *NullOptionSelectionType) Scan(value interface{}) error {
+	if value == nil {
+		ns.OptionSelectionType, ns.Valid = "", false
+		return nil
+	}
+	ns.Valid = true
+	return ns.OptionSelectionType.Scan(value)
+}
+
+// Value implements the driver Valuer interface.
+func (ns NullOptionSelectionType) Value() (driver.Value, error) {
+	if !ns.Valid {
+		return nil, nil
+	}
+	return string(ns.OptionSelectionType), nil
 }
 
 type OutletStatus string
@@ -233,6 +407,226 @@ type AuditLog struct {
 	CreatedAt        pgtype.Timestamptz `json:"created_at"`
 }
 
+type Cart struct {
+	ID              pgtype.UUID        `json:"id"`
+	LocationID      pgtype.UUID        `json:"location_id"`
+	DiningSessionID pgtype.UUID        `json:"dining_session_id"`
+	ParticipantID   pgtype.UUID        `json:"participant_id"`
+	OrderNote       pgtype.Text        `json:"order_note"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
+}
+
+type CartItem struct {
+	ID                pgtype.UUID        `json:"id"`
+	CartID            pgtype.UUID        `json:"cart_id"`
+	LocationID        pgtype.UUID        `json:"location_id"`
+	TenantID          pgtype.UUID        `json:"tenant_id"`
+	OutletID          pgtype.UUID        `json:"outlet_id"`
+	MenuItemID        pgtype.UUID        `json:"menu_item_id"`
+	Quantity          int32              `json:"quantity"`
+	BasePriceAmount   int32              `json:"base_price_amount"`
+	OptionDeltaAmount int32              `json:"option_delta_amount"`
+	UnitPriceAmount   int32              `json:"unit_price_amount"`
+	OptionSignature   string             `json:"option_signature"`
+	Note              pgtype.Text        `json:"note"`
+	CreatedAt         pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt         pgtype.Timestamptz `json:"updated_at"`
+}
+
+type CartItemOption struct {
+	ID               pgtype.UUID `json:"id"`
+	CartItemID       pgtype.UUID `json:"cart_item_id"`
+	OptionKind       string      `json:"option_kind"`
+	OptionID         pgtype.UUID `json:"option_id"`
+	GroupID          pgtype.UUID `json:"group_id"`
+	GroupName        string      `json:"group_name"`
+	OptionName       string      `json:"option_name"`
+	PriceDeltaAmount int32       `json:"price_delta_amount"`
+	SortOrder        int32       `json:"sort_order"`
+}
+
+type Category struct {
+	ID          pgtype.UUID        `json:"id"`
+	TenantID    pgtype.UUID        `json:"tenant_id"`
+	OutletID    pgtype.UUID        `json:"outlet_id"`
+	Name        string             `json:"name"`
+	Description pgtype.Text        `json:"description"`
+	SortOrder   int32              `json:"sort_order"`
+	IsActive    bool               `json:"is_active"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
+type DiningSession struct {
+	ID         pgtype.UUID         `json:"id"`
+	LocationID pgtype.UUID         `json:"location_id"`
+	Status     DiningSessionStatus `json:"status"`
+	StartedAt  pgtype.Timestamptz  `json:"started_at"`
+	ClosedAt   pgtype.Timestamptz  `json:"closed_at"`
+	ExpiresAt  pgtype.Timestamptz  `json:"expires_at"`
+	CreatedAt  pgtype.Timestamptz  `json:"created_at"`
+	UpdatedAt  pgtype.Timestamptz  `json:"updated_at"`
+	TableID    pgtype.UUID         `json:"table_id"`
+}
+
+type DiningSessionParticipant struct {
+	ID              pgtype.UUID        `json:"id"`
+	DiningSessionID pgtype.UUID        `json:"dining_session_id"`
+	GuestTokenHash  string             `json:"guest_token_hash"`
+	JoinedAt        pgtype.Timestamptz `json:"joined_at"`
+	LastSeenAt      pgtype.Timestamptz `json:"last_seen_at"`
+	ExpiresAt       pgtype.Timestamptz `json:"expires_at"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+}
+
+type LocationOutlet struct {
+	ID              pgtype.UUID          `json:"id"`
+	LocationID      pgtype.UUID          `json:"location_id"`
+	OutletID        pgtype.UUID          `json:"outlet_id"`
+	TenantID        pgtype.UUID          `json:"tenant_id"`
+	SortOrder       int32                `json:"sort_order"`
+	Status          LocationOutletStatus `json:"status"`
+	InvitedByUserID pgtype.UUID          `json:"invited_by_user_id"`
+	InvitedAt       pgtype.Timestamptz   `json:"invited_at"`
+	ExpiresAt       pgtype.Timestamptz   `json:"expires_at"`
+	DecidedByUserID pgtype.UUID          `json:"decided_by_user_id"`
+	DecidedAt       pgtype.Timestamptz   `json:"decided_at"`
+	DecisionReason  pgtype.Text          `json:"decision_reason"`
+	CreatedAt       pgtype.Timestamptz   `json:"created_at"`
+	UpdatedAt       pgtype.Timestamptz   `json:"updated_at"`
+}
+
+type MenuItem struct {
+	ID          pgtype.UUID        `json:"id"`
+	TenantID    pgtype.UUID        `json:"tenant_id"`
+	OutletID    pgtype.UUID        `json:"outlet_id"`
+	CategoryID  pgtype.UUID        `json:"category_id"`
+	Name        string             `json:"name"`
+	Description pgtype.Text        `json:"description"`
+	PriceAmount int32              `json:"price_amount"`
+	ImageKey    pgtype.Text        `json:"image_key"`
+	IsAvailable bool               `json:"is_available"`
+	IsActive    bool               `json:"is_active"`
+	SortOrder   int32              `json:"sort_order"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
+type MenuItemImage struct {
+	ID         pgtype.UUID        `json:"id"`
+	TenantID   pgtype.UUID        `json:"tenant_id"`
+	MenuItemID pgtype.UUID        `json:"menu_item_id"`
+	ObjectKey  string             `json:"object_key"`
+	SortOrder  int32              `json:"sort_order"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
+}
+
+type MenuItemVariant struct {
+	ID               pgtype.UUID        `json:"id"`
+	TenantID         pgtype.UUID        `json:"tenant_id"`
+	VariantGroupID   pgtype.UUID        `json:"variant_group_id"`
+	Name             string             `json:"name"`
+	PriceDeltaAmount int32              `json:"price_delta_amount"`
+	IsActive         bool               `json:"is_active"`
+	SortOrder        int32              `json:"sort_order"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+}
+
+type Modifier struct {
+	ID               pgtype.UUID        `json:"id"`
+	TenantID         pgtype.UUID        `json:"tenant_id"`
+	ModifierGroupID  pgtype.UUID        `json:"modifier_group_id"`
+	Name             string             `json:"name"`
+	PriceDeltaAmount int32              `json:"price_delta_amount"`
+	IsActive         bool               `json:"is_active"`
+	SortOrder        int32              `json:"sort_order"`
+	CreatedAt        pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt        pgtype.Timestamptz `json:"updated_at"`
+}
+
+type ModifierGroup struct {
+	ID            pgtype.UUID         `json:"id"`
+	TenantID      pgtype.UUID         `json:"tenant_id"`
+	MenuItemID    pgtype.UUID         `json:"menu_item_id"`
+	Name          string              `json:"name"`
+	SelectionType OptionSelectionType `json:"selection_type"`
+	IsRequired    bool                `json:"is_required"`
+	MinSelect     int32               `json:"min_select"`
+	MaxSelect     int32               `json:"max_select"`
+	SortOrder     int32               `json:"sort_order"`
+	CreatedAt     pgtype.Timestamptz  `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz  `json:"updated_at"`
+}
+
+type Order struct {
+	ID                   pgtype.UUID        `json:"id"`
+	LocationID           pgtype.UUID        `json:"location_id"`
+	DiningSessionID      pgtype.UUID        `json:"dining_session_id"`
+	ParticipantID        pgtype.UUID        `json:"participant_id"`
+	OrderNumber          string             `json:"order_number"`
+	PublicOrderTokenHash pgtype.Text        `json:"public_order_token_hash"`
+	IdempotencyKey       string             `json:"idempotency_key"`
+	Status               string             `json:"status"`
+	Currency             string             `json:"currency"`
+	SubtotalAmount       int32              `json:"subtotal_amount"`
+	TaxAmount            int32              `json:"tax_amount"`
+	ServiceChargeAmount  int32              `json:"service_charge_amount"`
+	DiscountAmount       int32              `json:"discount_amount"`
+	TotalAmount          int32              `json:"total_amount"`
+	CustomerNote         pgtype.Text        `json:"customer_note"`
+	CreatedAt            pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt            pgtype.Timestamptz `json:"updated_at"`
+	ConfirmedAt          pgtype.Timestamptz `json:"confirmed_at"`
+	CompletedAt          pgtype.Timestamptz `json:"completed_at"`
+	PublicReference      string             `json:"public_reference"`
+	ServingTableID       pgtype.UUID        `json:"serving_table_id"`
+	CustomerName         pgtype.Text        `json:"customer_name"`
+	CustomerPhone        pgtype.Text        `json:"customer_phone"`
+	CustomerEmail        pgtype.Text        `json:"customer_email"`
+	FulfillmentType      string             `json:"fulfillment_type"`
+}
+
+type OrderItem struct {
+	ID                      pgtype.UUID        `json:"id"`
+	TenantID                pgtype.UUID        `json:"tenant_id"`
+	OutletID                pgtype.UUID        `json:"outlet_id"`
+	SubOrderID              pgtype.UUID        `json:"sub_order_id"`
+	MenuItemID              pgtype.UUID        `json:"menu_item_id"`
+	ItemNameSnapshot        string             `json:"item_name_snapshot"`
+	ItemDescriptionSnapshot pgtype.Text        `json:"item_description_snapshot"`
+	UnitPriceAmount         int32              `json:"unit_price_amount"`
+	Quantity                int32              `json:"quantity"`
+	LineTotalAmount         int32              `json:"line_total_amount"`
+	Notes                   pgtype.Text        `json:"notes"`
+	OptionsSnapshot         []byte             `json:"options_snapshot"`
+	CreatedAt               pgtype.Timestamptz `json:"created_at"`
+	PreparedAt              pgtype.Timestamptz `json:"prepared_at"`
+	PreparedByUserID        pgtype.UUID        `json:"prepared_by_user_id"`
+}
+
+type OrderTableTransfer struct {
+	ID          pgtype.UUID        `json:"id"`
+	OrderID     pgtype.UUID        `json:"order_id"`
+	LocationID  pgtype.UUID        `json:"location_id"`
+	FromTableID pgtype.UUID        `json:"from_table_id"`
+	ToTableID   pgtype.UUID        `json:"to_table_id"`
+	ActorUserID pgtype.UUID        `json:"actor_user_id"`
+	Reason      pgtype.Text        `json:"reason"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+}
+
+type OrderingLocation struct {
+	ID            pgtype.UUID        `json:"id"`
+	LocationType  LocationType       `json:"location_type"`
+	Label         string             `json:"label"`
+	OwnerTenantID pgtype.UUID        `json:"owner_tenant_id"`
+	IsActive      bool               `json:"is_active"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Outlet struct {
 	ID        pgtype.UUID        `json:"id"`
 	TenantID  pgtype.UUID        `json:"tenant_id"`
@@ -252,6 +646,56 @@ type OutletMembership struct {
 	CreatedAt pgtype.Timestamptz `json:"created_at"`
 }
 
+type Payment struct {
+	ID                 pgtype.UUID        `json:"id"`
+	OrderID            pgtype.UUID        `json:"order_id"`
+	Method             string             `json:"method"`
+	Status             string             `json:"status"`
+	Amount             int32              `json:"amount"`
+	Currency           string             `json:"currency"`
+	PaidAt             pgtype.Timestamptz `json:"paid_at"`
+	PaidByUserID       pgtype.UUID        `json:"paid_by_user_id"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt          pgtype.Timestamptz `json:"updated_at"`
+	Provider           pgtype.Text        `json:"provider"`
+	ProviderReference  pgtype.Text        `json:"provider_reference"`
+	ProviderQrString   pgtype.Text        `json:"provider_qr_string"`
+	ExpiresAt          pgtype.Timestamptz `json:"expires_at"`
+	ProviderQrImageUrl pgtype.Text        `json:"provider_qr_image_url"`
+}
+
+type PaymentEvent struct {
+	ID              pgtype.UUID        `json:"id"`
+	TenantID        pgtype.UUID        `json:"tenant_id"`
+	PaymentID       pgtype.UUID        `json:"payment_id"`
+	Provider        string             `json:"provider"`
+	ProviderEventID string             `json:"provider_event_id"`
+	EventType       string             `json:"event_type"`
+	PayloadRedacted []byte             `json:"payload_redacted"`
+	ProcessedAt     pgtype.Timestamptz `json:"processed_at"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+}
+
+type PlatformSetting struct {
+	ID        bool               `json:"id"`
+	AppName   string             `json:"app_name"`
+	LogoKey   pgtype.Text        `json:"logo_key"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
+type PushSubscription struct {
+	ID        pgtype.UUID        `json:"id"`
+	Endpoint  string             `json:"endpoint"`
+	P256dh    string             `json:"p256dh"`
+	Auth      string             `json:"auth"`
+	Scope     string             `json:"scope"`
+	UserID    pgtype.UUID        `json:"user_id"`
+	TenantID  pgtype.UUID        `json:"tenant_id"`
+	OrderID   pgtype.UUID        `json:"order_id"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+}
+
 type RefreshToken struct {
 	ID           pgtype.UUID        `json:"id"`
 	UserID       pgtype.UUID        `json:"user_id"`
@@ -262,13 +706,50 @@ type RefreshToken struct {
 	ReplacedByID pgtype.UUID        `json:"replaced_by_id"`
 }
 
+type SubOrder struct {
+	ID                 pgtype.UUID        `json:"id"`
+	OrderID            pgtype.UUID        `json:"order_id"`
+	TenantID           pgtype.UUID        `json:"tenant_id"`
+	OutletID           pgtype.UUID        `json:"outlet_id"`
+	SubOrderNumber     string             `json:"sub_order_number"`
+	Status             string             `json:"status"`
+	SubtotalAmount     int32              `json:"subtotal_amount"`
+	ItemCount          int32              `json:"item_count"`
+	Note               pgtype.Text        `json:"note"`
+	CreatedAt          pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt          pgtype.Timestamptz `json:"updated_at"`
+	ConfirmedAt        pgtype.Timestamptz `json:"confirmed_at"`
+	CompletedAt        pgtype.Timestamptz `json:"completed_at"`
+	RejectedAt         pgtype.Timestamptz `json:"rejected_at"`
+	RejectionReason    pgtype.Text        `json:"rejection_reason"`
+	CancelledAt        pgtype.Timestamptz `json:"cancelled_at"`
+	CancellationReason pgtype.Text        `json:"cancellation_reason"`
+}
+
+type Table struct {
+	ID          pgtype.UUID        `json:"id"`
+	LocationID  pgtype.UUID        `json:"location_id"`
+	Name        string             `json:"name"`
+	QrTokenHash string             `json:"qr_token_hash"`
+	QrRevokedAt pgtype.Timestamptz `json:"qr_revoked_at"`
+	IsActive    bool               `json:"is_active"`
+	CreatedAt   pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
+}
+
 type Tenant struct {
-	ID        pgtype.UUID        `json:"id"`
-	Name      string             `json:"name"`
-	Slug      string             `json:"slug"`
-	Status    TenantStatus       `json:"status"`
-	CreatedAt pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
+	ID           pgtype.UUID        `json:"id"`
+	Name         string             `json:"name"`
+	Slug         string             `json:"slug"`
+	Status       TenantStatus       `json:"status"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+	ContactEmail pgtype.Text        `json:"contact_email"`
+	ContactPhone pgtype.Text        `json:"contact_phone"`
+	Timezone     string             `json:"timezone"`
+	Latitude     pgtype.Float8      `json:"latitude"`
+	Longitude    pgtype.Float8      `json:"longitude"`
+	LogoKey      pgtype.Text        `json:"logo_key"`
 }
 
 type TenantMembership struct {
@@ -281,6 +762,14 @@ type TenantMembership struct {
 	UpdatedAt pgtype.Timestamptz `json:"updated_at"`
 }
 
+type TenantOperatingHour struct {
+	TenantID  pgtype.UUID `json:"tenant_id"`
+	DayOfWeek int16       `json:"day_of_week"`
+	IsClosed  bool        `json:"is_closed"`
+	OpenTime  pgtype.Time `json:"open_time"`
+	CloseTime pgtype.Time `json:"close_time"`
+}
+
 type User struct {
 	ID              pgtype.UUID        `json:"id"`
 	Name            string             `json:"name"`
@@ -290,4 +779,19 @@ type User struct {
 	IsPlatformAdmin bool               `json:"is_platform_admin"`
 	CreatedAt       pgtype.Timestamptz `json:"created_at"`
 	UpdatedAt       pgtype.Timestamptz `json:"updated_at"`
+	AvatarKey       pgtype.Text        `json:"avatar_key"`
+}
+
+type VariantGroup struct {
+	ID            pgtype.UUID         `json:"id"`
+	TenantID      pgtype.UUID         `json:"tenant_id"`
+	MenuItemID    pgtype.UUID         `json:"menu_item_id"`
+	Name          string              `json:"name"`
+	SelectionType OptionSelectionType `json:"selection_type"`
+	IsRequired    bool                `json:"is_required"`
+	MinSelect     int32               `json:"min_select"`
+	MaxSelect     int32               `json:"max_select"`
+	SortOrder     int32               `json:"sort_order"`
+	CreatedAt     pgtype.Timestamptz  `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz  `json:"updated_at"`
 }

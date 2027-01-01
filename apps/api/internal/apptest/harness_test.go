@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -111,6 +112,49 @@ func testConfig(databaseURL string) config.Config {
 		CookieDomain:       "",
 		CookieSecure:       false,
 		CORSAllowedOrigins: []string{"http://localhost:3000"},
+		// Ordering lifecycle TTLs (Phase 4A). Tests manipulate rows directly to
+		// force expiry rather than waiting, so production-like values are used.
+		InvitationTTL: 7 * 24 * time.Hour,
+		SessionTTL:    12 * time.Hour,
+		SessionMaxTTL: 12 * time.Hour,
+		// Object storage is enabled with placeholder credentials so presigning
+		// (a local signing operation, no network) can be exercised end to end.
+		Storage: config.StorageConfig{
+			Driver:        "r2",
+			AccountID:     "test-account",
+			AccessKeyID:   "test-access-key",
+			SecretKey:     "test-secret-key",
+			Bucket:        "test-bucket",
+			PublicBaseURL: "https://cdn.test",
+			UploadURLTTL:  5 * time.Minute,
+		},
+	}
+}
+
+// withLocalStorage returns an environment whose router stores menu images on a
+// throwaway directory instead of R2, mirroring the development configuration
+// (STORAGE_DRIVER=local). It shares the caller's database pool so tenants,
+// outlets and menu items created through either router are the same rows.
+func (e *env) withLocalStorage(t *testing.T) *env {
+	t.Helper()
+
+	cfg := e.cfg
+	cfg.Storage = config.StorageConfig{
+		Driver:        "local",
+		UploadDir:     t.TempDir(),
+		UploadBaseURL: "/api/v1/public/uploads",
+	}
+	router, err := app.NewRouter(e.pool, cfg, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err != nil {
+		t.Fatalf("build local-storage router: %v", err)
+	}
+
+	return &env{
+		pool:   e.pool,
+		router: router,
+		hasher: e.hasher,
+		tokens: e.tokens,
+		cfg:    cfg,
 	}
 }
 
@@ -252,23 +296,55 @@ type apiRequest struct {
 	origin string
 	// ip pins the client IP (via X-Forwarded-For) to exercise rate limiting.
 	ip string
+	// header carries extra request headers (e.g. the guest's X-Participant-Token
+	// on cart requests).
+	header map[string]string
 }
 
 func (e *env) do(t *testing.T, req apiRequest) *httptest.ResponseRecorder {
 	t.Helper()
 
 	var body io.Reader
+	contentType := ""
 	if req.body != nil {
 		encoded, err := json.Marshal(req.body)
 		if err != nil {
 			t.Fatalf("marshal request body: %v", err)
 		}
 		body = bytes.NewReader(encoded)
+		contentType = "application/json"
 	}
 
+	return e.send(t, req, body, contentType)
+}
+
+// doMultipart sends a multipart/form-data request carrying one file part. The
+// local menu image upload cannot express its body as JSON.
+func (e *env) doMultipart(t *testing.T, req apiRequest, field, filename string, data []byte) *httptest.ResponseRecorder {
+	t.Helper()
+
+	var buf bytes.Buffer
+	writer := multipart.NewWriter(&buf)
+	part, err := writer.CreateFormFile(field, filename)
+	if err != nil {
+		t.Fatalf("create form file: %v", err)
+	}
+	if _, err := part.Write(data); err != nil {
+		t.Fatalf("write form file: %v", err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("close multipart writer: %v", err)
+	}
+
+	return e.send(t, req, &buf, writer.FormDataContentType())
+}
+
+func (e *env) send(t *testing.T, req apiRequest, body io.Reader, contentType string) *httptest.ResponseRecorder {
+	t.Helper()
+
 	httpReq := httptest.NewRequest(req.method, req.path, body)
-	if req.body != nil {
-		httpReq.Header.Set("Content-Type", "application/json")
+	if contentType != "" {
+		httpReq.Header.Set("Content-Type", contentType)
 	}
 	if req.access != "" {
 		httpReq.Header.Set("Authorization", "Bearer "+req.access)
@@ -281,6 +357,9 @@ func (e *env) do(t *testing.T, req apiRequest) *httptest.ResponseRecorder {
 	}
 	if req.origin != "" {
 		httpReq.Header.Set("Origin", req.origin)
+	}
+	for name, value := range req.header {
+		httpReq.Header.Set(name, value)
 	}
 
 	// Use a distinct client IP per request by default so the per-IP login limit

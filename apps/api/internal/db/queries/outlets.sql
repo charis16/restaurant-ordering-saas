@@ -6,6 +6,12 @@ RETURNING *;
 -- name: GetOutletForTenant :one
 SELECT * FROM outlets WHERE id = $1 AND tenant_id = $2;
 
+-- GetOutletByID resolves an outlet globally so a venue operator can invite an
+-- outlet owned by another tenant (ADR-029). It returns no secrets beyond the
+-- outlet row; callers only surface what the invitation flow needs.
+-- name: GetOutletByID :one
+SELECT * FROM outlets WHERE id = $1;
+
 -- name: ListOutletsForTenant :many
 SELECT * FROM outlets
 WHERE tenant_id = $1

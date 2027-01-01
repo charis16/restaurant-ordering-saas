@@ -18,7 +18,8 @@ SELECT
     tm.updated_at,
     t.name AS tenant_name,
     t.slug AS tenant_slug,
-    t.status AS tenant_status
+    t.status AS tenant_status,
+    t.logo_key AS tenant_logo_key
 FROM tenant_memberships tm
 JOIN tenants t ON t.id = tm.tenant_id
 WHERE tm.user_id = $1

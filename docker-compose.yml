@@ -47,6 +47,36 @@ services:
       AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-dev-insecure-jwt-secret-change-me-please}
       AUTH_COOKIE_SECURE: "false"
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost}
+      # Menu images are stored on the uploads_data volume in development
+      # (ADR-014); set STORAGE_DRIVER=r2 and the R2_* variables for R2.
+      STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+      UPLOADS_DIR: ${UPLOADS_DIR:-/data/uploads}
+      UPLOADS_PUBLIC_BASE_URL: ${UPLOADS_PUBLIC_BASE_URL:-http://localhost/api/v1/public/uploads}
+      # Web Push (ADR-045). Set both VAPID keys to enable order notifications;
+      # leave them empty and the API still boots with push disabled.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBSCRIBER: ${VAPID_SUBSCRIBER:-mailto:ops@example.com}
+      # Midtrans online payments (ADR-047). Optional: with an empty server key
+      # the API still boots and online payments stay unavailable. Values are
+      # substituted from the project-root .env (see .env.example).
+      MIDTRANS_ENV: ${MIDTRANS_ENV:-}
+      MIDTRANS_SERVER_KEY: ${MIDTRANS_SERVER_KEY:-}
+      MIDTRANS_SIGNATURE_SECRET: ${MIDTRANS_SIGNATURE_SECRET:-}
+      MIDTRANS_NOTIFICATION_URL: ${MIDTRANS_NOTIFICATION_URL:-}
+      # Midtrans BI-SNAP QRIS (ADR-047). Optional: leaving these empty keeps
+      # charges on the Core API. Set all of them to route through BI-SNAP.
+      MIDTRANS_SNAP_CLIENT_ID: ${MIDTRANS_SNAP_CLIENT_ID:-}
+      MIDTRANS_SNAP_CLIENT_SECRET: ${MIDTRANS_SNAP_CLIENT_SECRET:-}
+      MIDTRANS_SNAP_PRIVATE_KEY: ${MIDTRANS_SNAP_PRIVATE_KEY:-}
+      MIDTRANS_SNAP_PARTNER_ID: ${MIDTRANS_SNAP_PARTNER_ID:-}
+      MIDTRANS_SNAP_MERCHANT_ID: ${MIDTRANS_SNAP_MERCHANT_ID:-}
+      MIDTRANS_SNAP_CHANNEL_ID: ${MIDTRANS_SNAP_CHANNEL_ID:-}
+      # Midtrans' own public key, used to verify inbound BI-SNAP notifications.
+      MIDTRANS_SNAP_NOTIFICATION_PUBLIC_KEY: ${MIDTRANS_SNAP_NOTIFICATION_PUBLIC_KEY:-}
+    volumes:
+      # Uploaded menu images survive container recreation.
+      - uploads_data:/data/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -67,6 +97,9 @@ services:
       target: dev
     environment:
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost/api/v1}
+      # Stays "sandbox" only for the sandbox stack, so the guest QRIS view's
+      # simulator copy action disappears from a production build.
+      NEXT_PUBLIC_MIDTRANS_ENV: ${MIDTRANS_ENV:-}
       NEXT_TELEMETRY_DISABLED: "1"
     volumes:
       - ./apps/web:/app
@@ -95,3 +128,4 @@ services:
 volumes:
   db_data:
   web_node_modules:
+  uploads_data:

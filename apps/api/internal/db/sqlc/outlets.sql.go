@@ -48,6 +48,30 @@ func (q *Queries) CreateOutlet(ctx context.Context, arg CreateOutletParams) (Out
 	return i, err
 }
 
+const getOutletByID = `-- name: GetOutletByID :one
+SELECT id, tenant_id, name, slug, timezone, address, status, created_at, updated_at FROM outlets WHERE id = $1
+`
+
+// GetOutletByID resolves an outlet globally so a venue operator can invite an
+// outlet owned by another tenant (ADR-029). It returns no secrets beyond the
+// outlet row; callers only surface what the invitation flow needs.
+func (q *Queries) GetOutletByID(ctx context.Context, id pgtype.UUID) (Outlet, error) {
+	row := q.db.QueryRow(ctx, getOutletByID, id)
+	var i Outlet
+	err := row.Scan(
+		&i.ID,
+		&i.TenantID,
+		&i.Name,
+		&i.Slug,
+		&i.Timezone,
+		&i.Address,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getOutletForTenant = `-- name: GetOutletForTenant :one
 SELECT id, tenant_id, name, slug, timezone, address, status, created_at, updated_at FROM outlets WHERE id = $1 AND tenant_id = $2
 `

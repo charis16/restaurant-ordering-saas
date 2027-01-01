@@ -1,0 +1,1122 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Nusantara — Merchant Orders Redesign</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="37a127b6c69c7d0c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#0058BC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D8E2FF',
+        'light-on-primary-container': '#001A41',
+        'light-secondary': '#405E96',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EDF0FF',
+        'light-on-secondary-container': '#001A41',
+        'light-tertiary': '#9E3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDBCC',
+        'light-on-tertiary-container': '#351000',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#410002',
+        'light-success': '#1B7F3A',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#DCF5E3',
+        'light-on-success-container': '#0A3619',
+        'light-warning': '#9A6700',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFF3C4',
+        'light-on-warning-container': '#3B2600',
+        'light-background': '#F2F2F7',
+        'light-on-background': '#1C1C1E',
+        'light-surface': '#F2F2F7',
+        'light-surface-dim': '#E5E5EA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9F9FB',
+        'light-surface-container': '#E5E5EA',
+        'light-surface-container-high': '#D1D1D6',
+        'light-surface-container-highest': '#C7C7CC',
+        'light-on-surface': '#1C1C1E',
+        'light-surface-variant': '#E5E5EA',
+        'light-on-surface-variant': '#636366',
+        'light-outline': '#8E8E93',
+        'light-outline-variant': '#C6C6C8',
+        'light-inverse-surface': '#1C1C1E',
+        'light-inverse-on-surface': '#F2F2F7',
+        'light-inverse-primary': '#ADC6FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ADC6FF',
+        'dark-on-primary': '#002E69',
+        'dark-primary-container': '#004493',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-secondary': '#ADC6FF',
+        'dark-on-secondary': '#082F65',
+        'dark-secondary-container': '#26467D',
+        'dark-on-secondary-container': '#D8E2FF',
+        'dark-tertiary': '#FFB595',
+        'dark-on-tertiary': '#571E00',
+        'dark-tertiary-container': '#7C2E00',
+        'dark-on-tertiary-container': '#FFDBCC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111114',
+        'dark-on-background': '#F2F2F7',
+        'dark-surface': '#111114',
+        'dark-surface-dim': '#111114',
+        'dark-surface-bright': '#2C2C2E',
+        'dark-surface-container-lowest': '#1C1C1E',
+        'dark-surface-container-low': '#242426',
+        'dark-surface-container': '#2C2C2E',
+        'dark-surface-container-high': '#3A3A3C',
+        'dark-surface-container-highest': '#48484A',
+        'dark-on-surface': '#F2F2F7',
+        'dark-surface-variant': '#2C2C2E',
+        'dark-on-surface-variant': '#AEAEB2',
+        'dark-outline': '#8E8E93',
+        'dark-outline-variant': '#38383A',
+        'dark-inverse-surface': '#F2F2F7',
+        'dark-inverse-on-surface': '#1C1C1E',
+        'dark-inverse-primary': '#0058BC',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '28px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '41px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['17px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '300ms',
+        'surface-exit': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        'surface-exit': 'cubic-bezier(0.4, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .emil-press {
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out), background-color 160ms var(--ease-out);
+      will-change: transform;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .emil-press:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .emil-hover-row:hover {
+        background-color: rgba(142, 142, 147, 0.08);
+      }
+      .emil-card-hover:hover {
+        transform: translateY(-1px);
+      }
+    }
+
+    .emil-sheet-backdrop {
+      opacity: 0;
+      transition: opacity 220ms var(--ease-out);
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-backdrop {
+      opacity: 1;
+    }
+
+    .emil-sheet-panel {
+      transform: translateY(16px) scale(0.98);
+      opacity: 0;
+      transition: transform 260ms var(--ease-drawer), opacity 200ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .emil-sheet[data-open="false"] .emil-sheet-panel {
+      transition-duration: 180ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .emil-press,
+      .emil-sheet-backdrop,
+      .emil-sheet-panel {
+        transition: opacity 150ms ease !important;
+        transform: none !important;
+      }
+      .emil-press:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Apple-style Sidebar (Desktop) -->
+    <aside class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-light-surface-container-low border-r border-light-outline-variant/40 min-h-screen sticky top-0 self-start">
+      <div class="flex flex-col gap-gutter-lg p-gutter-lg">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-gutter-md px-gutter-sm py-gutter-xs">
+          <div class="w-8 h-8 rounded-full bg-light-on-surface text-light-surface-container-lowest flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">restaurant</span>
+          </div>
+          <span class="font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">Restaurant Ordering</span>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-gutter-xs">
+          <a href="../merchant-overview/MerchantOverview.html" class="emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10">
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">grid_view</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">Overview</span>
+          </a>
+
+          <a href="#" aria-current="page" class="emil-press flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest text-light-primary shadow-sm min-h-10">
+            <span class="material-symbols-outlined text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">receipt_long</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Orders</span>
+          </a>
+
+          <a href="../merchant-cashier/MerchantCashier.html" class="emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10">
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">point_of_sale</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">Kasir</span>
+          </a>
+
+          <a href="../merchant-menu/MerchantMenu.html" class="emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10">
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">menu_book</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">Menu</span>
+          </a>
+
+          <a href="../merchant-tables/MerchantTables.html" class="emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10">
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">qr_code_2</span>
+            <span class="font-body text-body-md" data-design-text-token="body-md">Tables &amp; QR</span>
+          </a>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant/30"></div>
+
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant min-h-10">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">storefront</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Outlets</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">SOON</span>
+          </div>
+
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant min-h-10">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">group</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Staff &amp; access</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">SOON</span>
+          </div>
+
+          <div class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant min-h-10">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-xl" aria-hidden="true">settings</span>
+              <span class="font-body text-body-md" data-design-text-token="body-md">Settings</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">SOON</span>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Active Tenant Footer -->
+      <div class="p-gutter-lg border-t border-light-outline-variant/30">
+        <div class="flex flex-col gap-gutter-xs px-gutter-sm">
+          <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-sm">Tenant Aktif</span>
+          <div class="flex items-center gap-gutter-sm pt-gutter-xs">
+            <div class="w-7 h-7 rounded-full bg-light-on-surface text-light-surface-container-lowest flex items-center justify-center font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">N</span>
+            </div>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">QA Restaurant Group A</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Translucent Top Bar -->
+      <header class="sticky top-0 z-30 bg-light-surface/85 backdrop-blur-md border-b border-light-outline-variant/30 px-page-margin lg:px-gutter-xl py-gutter-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="lg:hidden w-8 h-8 rounded-full bg-light-on-surface text-light-surface-container-lowest flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">restaurant</span>
+            </div>
+            <span class="lg:hidden font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">Restaurant Ordering</span>
+            <span class="hidden lg:inline-block font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Dashboard Merchant · Warung Nusantara</span>
+          </div>
+
+          <div class="flex items-center gap-gutter-md shrink-0">
+            <div class="text-right hidden sm:block">
+              <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Merchant QA A</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">merchant-a@qa.local</p>
+            </div>
+            <button type="button" onclick="openSheet(&#39;logout-sheet&#39;)" class="emil-press inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9">
+              <span class="material-symbols-outlined text-base text-light-on-surface-variant" aria-hidden="true">logout</span>
+              <span data-design-text-token="label-md">Keluar</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Dashboard Content -->
+      <main class="flex-1 px-page-margin lg:px-gutter-xl pt-gutter-xl pb-28 lg:pb-gutter-xl">
+        <div class="max-w-7xl mx-auto flex flex-col gap-gutter-lg">
+
+          <!-- Large Title Header + Quick Action -->
+          <section aria-label="Judul Halaman" class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 data-component-id="typography-display" class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface tracking-tight" data-design-text-token="display-lg">Orders</h1>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+                Pantau antrean dapur, pembayaran kasir, dan status pesanan meja dalam satu tampilan kartu.
+              </p>
+            </div>
+
+            <a href="../merchant-cashier/MerchantCashier.html" class="emil-press inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm min-h-11 shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">point_of_sale</span>
+              <span data-design-text-token="label-lg">Order Kasir Baru</span>
+            </a>
+          </section>
+
+          <!-- Pembayaran Kasir Lookup Strip -->
+          <section aria-label="Pembayaran Kasir" class="bg-light-surface-container-lowest rounded-xl p-gutter-md lg:p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col gap-gutter-md">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+              <div class="flex items-start sm:items-center gap-gutter-md">
+                <div class="w-10 h-10 rounded-lg bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-xl" aria-hidden="true">payments</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <div class="flex items-center gap-gutter-sm flex-wrap">
+                    <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Pembayaran Kasir</h2>
+                    <span id="pending-pay-badge" class="px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm" data-design-text-token="label-sm">2 Menunggu Bayar</span>
+                  </div>
+                  <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+                    Masukkan kode pesanan atau pilih pesanan yang menunggu bayar.
+                  </p>
+                </div>
+              </div>
+
+              <form onsubmit="handleQuickLookup(event)" class="flex items-center gap-gutter-sm w-full lg:w-auto">
+                <div class="relative flex-1 lg:w-64">
+                  <span class="material-symbols-outlined text-lg text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">qr_code_scanner</span>
+                  <input id="cashier-code-input" type="text" placeholder="Kode pesanan (cth. ORD-2409)" class="w-full pl-10 pr-3 py-2 rounded-full bg-light-surface text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-sm border border-light-outline-variant/40 focus:border-light-primary focus:ring-1 focus:ring-light-primary min-h-10">
+                </div>
+                <button type="submit" class="emil-press inline-flex items-center justify-center px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md min-h-10 shrink-0">
+                  <span data-design-text-token="label-md">Cari</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Quick-Tap Pending Payment Chips -->
+            <div id="pending-quick-chips-row" class="flex items-center gap-gutter-sm flex-wrap pt-gutter-sm border-t border-light-outline-variant/20">
+              <span class="font-label text-label-sm text-light-on-surface-variant shrink-0">Bayar cepat:</span>
+              <div id="pending-quick-chips" class="flex items-center gap-gutter-xs flex-wrap"></div>
+            </div>
+          </section>
+
+          <!-- Filter Tabs & Search Toolbar (Bitepoint-inspired) -->
+          <section aria-label="Filter dan Pencarian Pesanan" class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+            <!-- Status Filter Pills -->
+            <div class="flex items-center gap-gutter-xs overflow-x-auto pb-1 lg:pb-0">
+              <button type="button" onclick="setStatusFilter(&#39;all&#39;, this)" class="status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md min-h-9 shrink-0">
+                Semua <span class="ml-1 tabular-nums">(6)</span>
+              </button>
+              <button type="button" onclick="setStatusFilter(&#39;unpaid&#39;, this)" class="status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9 shrink-0">
+                Menunggu Bayar <span class="text-light-on-surface-variant ml-1 tabular-nums">(2)</span>
+              </button>
+              <button type="button" onclick="setStatusFilter(&#39;progress&#39;, this)" class="status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9 shrink-0">
+                Diproses <span class="text-light-on-surface-variant ml-1 tabular-nums">(2)</span>
+              </button>
+              <button type="button" onclick="setStatusFilter(&#39;ready&#39;, this)" class="status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9 shrink-0">
+                Siap Saji <span class="text-light-on-surface-variant ml-1 tabular-nums">(1)</span>
+              </button>
+              <button type="button" onclick="setStatusFilter(&#39;completed&#39;, this)" class="status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9 shrink-0">
+                Selesai <span class="text-light-on-surface-variant ml-1 tabular-nums">(1)</span>
+              </button>
+            </div>
+
+            <!-- Search Input -->
+            <div class="relative w-full lg:w-72 shrink-0">
+              <span class="material-symbols-outlined text-lg text-light-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <input id="orders-search-input" type="search" oninput="applyFilters()" placeholder="Cari nama tamu, meja, atau ORD..." class="w-full pl-10 pr-4 py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface placeholder:text-light-on-surface-variant font-body text-body-sm border border-light-outline-variant/30 shadow-sm focus:border-light-primary focus:ring-1 focus:ring-light-primary min-h-10">
+            </div>
+          </section>
+
+          <!-- 3-Column Order Card Grid -->
+          <section aria-label="Daftar Kartu Pesanan">
+            <div id="orders-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-lg">
+              <!-- Cards rendered by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="orders-empty" hidden class="bg-light-surface-container-lowest rounded-xl p-gutter-2xl text-center flex flex-col items-center gap-gutter-sm border border-light-outline-variant/20">
+              <div class="w-12 h-12 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-2xl" aria-hidden="true">receipt_long</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface">Tidak ada pesanan yang cocok</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Coba ubah filter status atau kata kunci pencarian Anda.</p>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Floating Mobile Bottom Pill Navigation -->
+    <nav aria-label="Navigasi Mobile" class="lg:hidden fixed bottom-gutter-lg left-page-margin right-page-margin z-30 rounded-full bg-light-surface-container-lowest/90 backdrop-blur-md shadow-xl border border-light-outline-variant/40 p-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="../merchant-overview/MerchantOverview.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-1 rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">dashboard</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Overview</span>
+      </a>
+      <a href="#" aria-current="page" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-1 rounded-full bg-light-secondary-container text-light-primary min-h-12">
+        <span class="material-symbols-outlined text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">receipt_long</span>
+        <span class="font-label text-label-sm truncate" data-design-text-token="label-sm">Orders</span>
+      </a>
+      <a href="../merchant-cashier/MerchantCashier.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-1 rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">point_of_sale</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Kasir</span>
+      </a>
+      <a href="../merchant-menu/MerchantMenu.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-1 rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">menu_book</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Menu</span>
+      </a>
+      <a href="../merchant-tables/MerchantTables.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-1 rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_2</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Tables</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Order Detail Modal / Bottom Sheet -->
+  <div id="order-detail-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-gutter-lg">
+    <div onclick="closeSheet(&#39;order-detail-sheet&#39;)" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+    <div class="emil-sheet-panel relative z-10 w-full sm:max-w-lg rounded-t-xl sm:rounded-xl bg-light-surface p-gutter-xl flex flex-col gap-gutter-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto sm:hidden"></div>
+
+      <!-- Detail Header -->
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div id="sheet-badge" class="w-11 h-11 rounded-lg bg-light-primary text-light-on-primary flex items-center justify-center font-headline text-headline-md shrink-0">M03</div>
+          <div class="flex flex-col">
+            <h2 id="sheet-customer" class="font-headline text-headline-md text-light-on-surface">Raka Pratama</h2>
+            <p id="sheet-meta" class="font-body text-body-sm text-light-on-surface-variant">ORD-2409 · 11:42 WIB</p>
+          </div>
+        </div>
+        <span id="sheet-status-pill" class="px-gutter-sm py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0">Bayar Kasir</span>
+      </div>
+
+      <!-- Items Breakdown -->
+      <div class="bg-light-surface-container-lowest rounded-xl p-gutter-md border border-light-outline-variant/20 flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between text-label-sm text-light-on-surface-variant pb-gutter-xs border-b border-light-outline-variant/30">
+          <span>Menu Dipesan</span>
+          <span>Subtotal</span>
+        </div>
+        <div id="sheet-items-list" class="flex flex-col gap-gutter-sm"></div>
+        <div class="pt-gutter-sm border-t border-light-outline-variant/30 flex items-center justify-between">
+          <span class="font-title text-title-md text-light-on-surface">Total Tagihan</span>
+          <span id="sheet-total" class="font-headline text-headline-md text-light-on-surface tabular-nums">Rp 118.000</span>
+        </div>
+      </div>
+
+      <!-- Table Transfer & Print Tools -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+        <div class="flex flex-col gap-1">
+          <label for="sheet-transfer-table" class="font-label text-label-sm text-light-on-surface-variant">Transfer Meja</label>
+          <select id="sheet-transfer-table" onchange="transferTable(this.value)" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/40 text-light-on-surface font-body text-body-sm min-h-10">
+            <option value="M03">Meja 03</option>
+            <option value="M05">Meja 05</option>
+            <option value="M07">Meja 07</option>
+            <option value="M12">Meja 12</option>
+            <option value="TA">Takeaway</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1 justify-end">
+          <button type="button" onclick="showToast(&#39;Nota pesanan dikirim ke printer kasir&#39;)" class="emil-press inline-flex items-center justify-center gap-gutter-xs min-h-10 px-gutter-md rounded-lg bg-light-surface-container-lowest border border-light-outline-variant/40 text-light-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-lg text-light-on-surface-variant" aria-hidden="true">print</span>
+            <span>Cetak Nota</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="flex flex-col sm:flex-row-reverse gap-gutter-sm pt-gutter-xs">
+        <button id="sheet-primary-btn" type="button" onclick="advanceActiveOrder()" class="emil-press flex-1 inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+          Konfirmasi Lunas
+        </button>
+        <button type="button" onclick="closeSheet(&#39;order-detail-sheet&#39;)" class="emil-press inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Cashier Payment Sheet -->
+  <div id="cashier-pay-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-gutter-lg">
+    <div onclick="closeSheet(&#39;cashier-pay-sheet&#39;)" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+    <div class="emil-sheet-panel relative z-10 w-full sm:max-w-md rounded-t-xl sm:rounded-xl bg-light-surface p-gutter-xl flex flex-col gap-gutter-lg shadow-xl max-h-[90vh] overflow-y-auto">
+      <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto sm:hidden"></div>
+
+      <div class="flex items-start justify-between gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-md text-light-on-surface">Pembayaran Kasir</h2>
+          <p id="pay-sheet-meta" class="font-body text-body-sm text-light-on-surface-variant">ORD-2409 · Raka Pratama · Meja 03</p>
+        </div>
+        <div class="text-right shrink-0">
+          <span class="font-label text-label-sm text-light-on-surface-variant">Tagihan</span>
+          <p id="pay-sheet-total" class="font-headline text-headline-md text-light-primary tabular-nums">Rp 144.000</p>
+        </div>
+      </div>
+
+      <!-- Payment Method Selector -->
+      <div class="flex flex-col gap-gutter-sm">
+        <span class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wide">Pilih Metode Bayar</span>
+
+        <label class="emil-press flex items-center gap-gutter-md p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-primary/60 cursor-pointer">
+          <input type="radio" name="order_pay_method" value="cash" checked onchange="toggleOrderPayMethod(&#39;cash&#39;)" class="text-light-primary focus:ring-light-primary">
+          <div class="flex items-center justify-between flex-1">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">Tunai (Cash)</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Hitung kembalian otomatis</p>
+            </div>
+            <span class="material-symbols-outlined text-xl text-light-primary" aria-hidden="true">payments</span>
+          </div>
+        </label>
+
+        <label class="emil-press flex items-center gap-gutter-md p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/30 cursor-pointer">
+          <input type="radio" name="order_pay_method" value="qris" onchange="toggleOrderPayMethod(&#39;qris&#39;)" class="text-light-primary focus:ring-light-primary">
+          <div class="flex items-center justify-between flex-1">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">QRIS Kasir</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Buat ulang kode QR dinamis</p>
+            </div>
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">qr_code_2</span>
+          </div>
+        </label>
+
+        <label class="emil-press flex items-center gap-gutter-md p-gutter-md rounded-xl bg-light-surface-container-lowest border border-light-outline-variant/30 cursor-pointer">
+          <input type="radio" name="order_pay_method" value="edc" onchange="toggleOrderPayMethod(&#39;edc&#39;)" class="text-light-primary focus:ring-light-primary">
+          <div class="flex items-center justify-between flex-1">
+            <div>
+              <p class="font-title text-title-md text-light-on-surface">Kartu / EDC</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Verifikasi mesin EDC kasir</p>
+            </div>
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">credit_card</span>
+          </div>
+        </label>
+      </div>
+
+      <!-- Cash Input -->
+      <div id="order-cash-panel" class="bg-light-surface-container-lowest rounded-xl p-gutter-md border border-light-outline-variant/20 flex flex-col gap-gutter-sm">
+        <label for="order-cash-input" class="font-label text-label-sm text-light-on-surface-variant">Nominal Diterima</label>
+        <input id="order-cash-input" type="number" value="150000" oninput="updateOrderCashChange()" class="w-full rounded-lg bg-light-surface border border-light-outline-variant/40 text-light-on-surface font-headline text-headline-md tabular-nums px-3 py-2">
+        <div class="flex items-center gap-gutter-xs flex-wrap">
+          <button type="button" onclick="setOrderCashExact()" class="emil-press px-gutter-sm py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">Uang Pas</button>
+          <button type="button" onclick="setOrderCashAmt(150000)" class="emil-press px-gutter-sm py-1 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant/30 font-label text-label-sm tabular-nums">Rp 150.000</button>
+          <button type="button" onclick="setOrderCashAmt(200000)" class="emil-press px-gutter-sm py-1 rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant/30 font-label text-label-sm tabular-nums">Rp 200.000</button>
+        </div>
+        <div class="pt-gutter-xs border-t border-light-outline-variant/20 flex items-center justify-between">
+          <span class="font-body text-body-md text-light-on-surface-variant">Kembalian</span>
+          <span id="order-cash-change" class="font-headline text-headline-md text-light-success tabular-nums">Rp 6.000</span>
+        </div>
+      </div>
+
+      <!-- QRIS / EDC Info -->
+      <div id="order-qris-panel" hidden class="bg-light-surface-container-lowest rounded-xl p-gutter-md border border-light-outline-variant/20 flex items-center gap-gutter-md">
+        <div class="w-14 h-14 rounded-lg bg-light-surface flex items-center justify-center border border-light-outline-variant/30 shrink-0">
+          <span class="material-symbols-outlined text-3xl text-light-on-surface" aria-hidden="true">qr_code_2</span>
+        </div>
+        <p class="font-body text-body-sm text-light-on-surface-variant">Tampilkan QRIS baru ke tamu, lalu konfirmasi setelah status pembayaran masuk.</p>
+      </div>
+      <div id="order-edc-panel" hidden class="bg-light-surface-container-lowest rounded-xl p-gutter-md border border-light-outline-variant/20">
+        <p class="font-body text-body-sm text-light-on-surface-variant">Pastikan transaksi pada mesin EDC kasir sudah Approved sebelum konfirmasi.</p>
+      </div>
+
+      <div class="flex flex-col sm:flex-row-reverse gap-gutter-sm">
+        <button type="button" onclick="confirmOrderPayment()" class="emil-press flex-1 inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+          Konfirmasi Lunas
+        </button>
+        <button type="button" onclick="closeSheet(&#39;cashier-pay-sheet&#39;)" class="emil-press inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog / Sheet for Logout -->
+  <div id="logout-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-gutter-lg">
+    <div onclick="closeSheet(&#39;logout-sheet&#39;)" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+    <div class="emil-sheet-panel relative z-10 w-full sm:max-w-sm rounded-t-xl sm:rounded-xl bg-light-surface p-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+      <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto sm:hidden"></div>
+      <div class="flex flex-col gap-gutter-xs text-center sm:text-left">
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Keluar dari akun?</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Anda akan keluar dari sesi Merchant QA A (merchant-a@qa.local).
+        </p>
+      </div>
+      <div class="flex flex-col sm:flex-row-reverse gap-gutter-sm">
+        <button type="button" onclick="closeSheet(&#39;logout-sheet&#39;)" class="emil-press flex-1 inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-error text-light-on-error font-label text-label-lg">
+          <span data-design-text-token="label-lg">Keluar</span>
+        </button>
+        <button type="button" onclick="closeSheet(&#39;logout-sheet&#39;)" class="emil-press flex-1 inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg">
+          <span data-design-text-token="label-lg">Batal</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast-banner" hidden class="fixed bottom-24 lg:bottom-8 left-1/2 -translate-x-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full bg-light-on-surface text-light-surface-container-lowest font-label text-label-md shadow-xl flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-lg text-light-success-container" aria-hidden="true">check_circle</span>
+    <span id="toast-text">Berhasil diperbarui</span>
+  </div>
+
+  <script>
+    const ORDERS = [
+      {
+        id: 'ORD-2409',
+        table: 'M03',
+        tableLabel: 'Meja 03',
+        customer: 'Raka Pratama',
+        time: '11:42 WIB',
+        statusKey: 'unpaid',
+        statusLabel: 'Bayar Kasir',
+        statusSub: 'Menunggu pembayaran',
+        badgeStyle: 'bg-light-primary text-light-on-primary',
+        pillStyle: 'bg-light-error-container text-light-on-error-container',
+        primaryAction: 'Bayar Tagihan',
+        items: [
+          { name: 'Nasi Goreng Kampung', qty: 2, price: 38000 },
+          { name: 'Ayam Bakar Taliwang', qty: 1, price: 48000 },
+          { name: 'Es Teh Manis', qty: 2, price: 10000 }
+        ],
+        total: 144000
+      },
+      {
+        id: 'ORD-2408',
+        table: 'M07',
+        tableLabel: 'Meja 07',
+        customer: 'Siti Nurhaliza',
+        time: '11:38 WIB',
+        statusKey: 'ready',
+        statusLabel: 'Siap Saji',
+        statusSub: 'Siap diantar ke meja',
+        badgeStyle: 'bg-light-secondary-container text-light-on-secondary-container',
+        pillStyle: 'bg-light-success-container text-light-on-success-container',
+        primaryAction: 'Selesaikan',
+        items: [
+          { name: 'Ayam Bakar Taliwang', qty: 2, price: 48000 },
+          { name: 'Es Teh Manis', qty: 2, price: 10000 }
+        ],
+        total: 116000
+      },
+      {
+        id: 'ORD-2407',
+        table: 'TA',
+        tableLabel: 'Takeaway',
+        customer: 'Budi Santoso',
+        time: '11:31 WIB',
+        statusKey: 'progress',
+        statusLabel: 'Diproses',
+        statusSub: 'Sedang dimasak dapur',
+        badgeStyle: 'bg-light-tertiary-container text-light-on-tertiary-container',
+        pillStyle: 'bg-light-warning-container text-light-on-warning-container',
+        primaryAction: 'Tandai Siap',
+        items: [
+          { name: 'Nasi Goreng Kampung', qty: 1, price: 38000 },
+          { name: 'Es Teh Manis', qty: 1, price: 10000 }
+        ],
+        total: 48000
+      },
+      {
+        id: 'ORD-2406',
+        table: 'M12',
+        tableLabel: 'Meja 12',
+        customer: 'Dewi Lestari',
+        time: '11:25 WIB',
+        statusKey: 'unpaid',
+        statusLabel: 'Bayar Kasir',
+        statusSub: 'QRIS kedaluwarsa',
+        badgeStyle: 'bg-light-primary text-light-on-primary',
+        pillStyle: 'bg-light-error-container text-light-on-error-container',
+        primaryAction: 'Bayar Tagihan',
+        items: [
+          { name: 'Ayam Bakar Taliwang', qty: 1, price: 48000 },
+          { name: 'Nasi Goreng Kampung', qty: 1, price: 38000 },
+          { name: 'Es Teh Manis', qty: 2, price: 10000 }
+        ],
+        total: 106000
+      },
+      {
+        id: 'ORD-2405',
+        table: 'M05',
+        tableLabel: 'Meja 05',
+        customer: 'Andi Wijaya',
+        time: '11:19 WIB',
+        statusKey: 'progress',
+        statusLabel: 'Diproses',
+        statusSub: 'Lunas QRIS · Di dapur',
+        badgeStyle: 'bg-light-secondary-container text-light-on-secondary-container',
+        pillStyle: 'bg-light-warning-container text-light-on-warning-container',
+        primaryAction: 'Tandai Siap',
+        items: [
+          { name: 'Nasi Goreng Kampung', qty: 3, price: 38000 },
+          { name: 'Es Teh Manis', qty: 3, price: 10000 }
+        ],
+        total: 144000
+      },
+      {
+        id: 'ORD-2404',
+        table: 'M02',
+        tableLabel: 'Meja 02',
+        customer: 'Maya Putri',
+        time: '10:55 WIB',
+        statusKey: 'completed',
+        statusLabel: 'Selesai',
+        statusSub: 'Lunas Tunai',
+        badgeStyle: 'bg-light-surface-container text-light-on-surface-variant',
+        pillStyle: 'bg-light-surface-container text-light-on-surface-variant',
+        primaryAction: 'Cetak Nota',
+        items: [
+          { name: 'Ayam Bakar Taliwang', qty: 1, price: 48000 },
+          { name: 'Es Teh Manis', qty: 1, price: 10000 }
+        ],
+        total: 58000
+      }
+    ];
+
+    let activeFilter = 'all';
+    let selectedOrderId = null;
+    const sheetTimers = {};
+    let toastTimer = null;
+
+    function formatRp(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function renderOrders() {
+      const grid = document.getElementById('orders-grid');
+      const empty = document.getElementById('orders-empty');
+      const query = (document.getElementById('orders-search-input').value || '').trim().toLowerCase();
+
+      const filtered = ORDERS.filter(o => {
+        const matchStatus = activeFilter === 'all' || o.statusKey === activeFilter;
+        const matchQuery = !query ||
+          o.id.toLowerCase().includes(query) ||
+          o.customer.toLowerCase().includes(query) ||
+          o.table.toLowerCase().includes(query) ||
+          o.tableLabel.toLowerCase().includes(query);
+        return matchStatus && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.hidden = false;
+        return;
+      }
+
+      empty.hidden = true;
+      grid.innerHTML = filtered.map(order => {
+        const rowsHtml = order.items.map(item => `
+          <div class="grid grid-cols-12 items-center py-1.5 border-b border-light-outline-variant/20 last:border-b-0 font-body text-body-sm">
+            <span class="col-span-6 text-light-on-surface truncate pr-2">${item.name}</span>
+            <span class="col-span-2 text-center text-light-on-surface-variant tabular-nums">${item.qty}</span>
+            <span class="col-span-4 text-right text-light-on-surface tabular-nums whitespace-nowrap">${formatRp(item.price * item.qty)}</span>
+          </div>
+        `).join('');
+
+        return `
+          <article class="emil-card-hover bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md transition-transform">
+            <div class="flex flex-col gap-gutter-md">
+              <!-- Card Header -->
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-md min-w-0">
+                  <div class="w-11 h-11 rounded-lg ${order.badgeStyle} flex items-center justify-center font-headline text-title-md shrink-0">
+                    ${order.table}
+                  </div>
+                  <div class="min-w-0">
+                    <h3 class="font-title text-title-md text-light-on-surface truncate">${order.customer}</h3>
+                    <p class="font-body text-body-sm text-light-on-surface-variant truncate">${order.id} · ${order.time}</p>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span class="px-gutter-sm py-0.5 rounded-full ${order.pillStyle} font-label text-label-sm">${order.statusLabel}</span>
+                  <span class="font-body text-label-sm text-light-on-surface-variant">${order.statusSub}</span>
+                </div>
+              </div>
+
+              <!-- Itemized Table -->
+              <div class="bg-light-surface-container-low/60 rounded-lg p-gutter-sm">
+                <div class="grid grid-cols-12 pb-1.5 mb-1 border-b border-light-outline-variant/30 font-label text-label-sm text-light-on-surface-variant">
+                  <span class="col-span-6">Menu</span>
+                  <span class="col-span-2 text-center">Qty</span>
+                  <span class="col-span-4 text-right">Harga</span>
+                </div>
+                <div class="flex flex-col">
+                  ${rowsHtml}
+                </div>
+              </div>
+            </div>
+
+            <!-- Total & Actions -->
+            <div class="flex flex-col gap-gutter-md pt-gutter-xs border-t border-light-outline-variant/20">
+              <div class="flex items-center justify-between">
+                <span class="font-body text-body-md text-light-on-surface-variant">Total</span>
+                <span class="font-headline text-headline-md text-light-on-surface tabular-nums">${formatRp(order.total)}</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-gutter-sm">
+                <button
+                  type="button"
+                  onclick="openOrderDetail('${order.id}')"
+                  class="emil-press inline-flex items-center justify-center min-h-10 px-gutter-md rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant/40 font-label text-label-md"
+                >
+                  Lihat Detail
+                </button>
+                <button
+                  type="button"
+                  onclick="handleCardPrimaryAction('${order.id}')"
+                  class="emil-press inline-flex items-center justify-center min-h-10 px-gutter-md rounded-full bg-light-primary text-light-on-primary font-label text-label-md"
+                >
+                  ${order.primaryAction}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+      renderPendingQuickChips();
+    }
+
+    function renderPendingQuickChips() {
+      const pending = ORDERS.filter(o => o.statusKey === 'unpaid');
+      const badge = document.getElementById('pending-pay-badge');
+      const row = document.getElementById('pending-quick-chips-row');
+      const container = document.getElementById('pending-quick-chips');
+      if (!badge || !row || !container) return;
+
+      if (pending.length === 0) {
+        badge.textContent = '0 Menunggu Bayar';
+        badge.className = 'px-gutter-sm py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm';
+        row.hidden = true;
+        container.innerHTML = '';
+        return;
+      }
+
+      badge.textContent = `${pending.length} Menunggu Bayar`;
+      badge.className = 'px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+      row.hidden = false;
+      container.innerHTML = pending.map(order => `
+        <button
+          type="button"
+          onclick="quickSelectPendingOrder('${order.id}')"
+          class="emil-press inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm min-h-8 border border-light-primary/20"
+        >
+          <span class="font-semibold">${order.id}</span>
+          <span aria-hidden="true">·</span>
+          <span>${order.tableLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span class="tabular-nums">${formatRp(order.total)}</span>
+        </button>
+      `).join('');
+    }
+
+    function quickSelectPendingOrder(id) {
+      const input = document.getElementById('cashier-code-input');
+      if (input) input.value = id;
+      const searchBox = document.getElementById('orders-search-input');
+      if (searchBox) searchBox.value = id;
+      activeFilter = 'all';
+      document.querySelectorAll('.status-tab').forEach((el, idx) => {
+        el.className = idx === 0
+          ? 'status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md min-h-9 shrink-0'
+          : 'status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9 shrink-0';
+      });
+      renderOrders();
+      openCashierPaySheet(id);
+    }
+
+    function setStatusFilter(status, btn) {
+      activeFilter = status;
+      document.querySelectorAll('.status-tab').forEach(el => {
+        el.className = 'status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9 shrink-0';
+      });
+      btn.className = 'status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md min-h-9 shrink-0';
+      renderOrders();
+    }
+
+    function applyFilters() {
+      renderOrders();
+    }
+
+    let payingOrderId = null;
+
+    function handleQuickLookup(e) {
+      e.preventDefault();
+      const input = document.getElementById('cashier-code-input');
+      const raw = (input.value || '').trim().toUpperCase();
+      if (!raw) {
+        input.focus();
+        showToast('Masukkan kode pesanan terlebih dahulu (cth. ORD-2409)');
+        return;
+      }
+
+      const found = ORDERS.find(o => o.id === raw || o.id.endsWith(raw));
+      if (!found) {
+        showToast('Kode ' + raw + ' tidak ditemukan');
+        return;
+      }
+
+      // Filter the main grid to highlight the matched order
+      const searchBox = document.getElementById('orders-search-input');
+      searchBox.value = found.id;
+      activeFilter = 'all';
+      document.querySelectorAll('.status-tab').forEach((el, idx) => {
+        el.className = idx === 0
+          ? 'status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md min-h-9 shrink-0'
+          : 'status-tab emil-press px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-9 shrink-0';
+      });
+      renderOrders();
+
+      if (found.statusKey === 'unpaid') {
+        openCashierPaySheet(found.id);
+      } else {
+        openOrderDetail(found.id);
+      }
+    }
+
+    function openCashierPaySheet(id) {
+      const order = ORDERS.find(o => o.id === id);
+      if (!order) return;
+      payingOrderId = id;
+      document.getElementById('pay-sheet-meta').textContent = `${order.id} · ${order.customer} · ${order.tableLabel}`;
+      document.getElementById('pay-sheet-total').textContent = formatRp(order.total);
+      document.getElementById('order-cash-input').value = Math.ceil(order.total / 50000) * 50000;
+      updateOrderCashChange();
+      openSheet('cashier-pay-sheet');
+    }
+
+    function toggleOrderPayMethod(method) {
+      document.getElementById('order-cash-panel').hidden = method !== 'cash';
+      document.getElementById('order-qris-panel').hidden = method !== 'qris';
+      document.getElementById('order-edc-panel').hidden = method !== 'edc';
+    }
+
+    function setOrderCashExact() {
+      const order = ORDERS.find(o => o.id === payingOrderId);
+      if (!order) return;
+      document.getElementById('order-cash-input').value = order.total;
+      updateOrderCashChange();
+    }
+
+    function setOrderCashAmt(amt) {
+      document.getElementById('order-cash-input').value = amt;
+      updateOrderCashChange();
+    }
+
+    function updateOrderCashChange() {
+      const order = ORDERS.find(o => o.id === payingOrderId);
+      if (!order) return;
+      const received = parseInt(document.getElementById('order-cash-input').value || '0', 10);
+      const change = Math.max(0, received - order.total);
+      document.getElementById('order-cash-change').textContent = formatRp(change);
+    }
+
+    function confirmOrderPayment() {
+      const order = ORDERS.find(o => o.id === payingOrderId);
+      if (!order) return;
+      order.statusKey = 'progress';
+      order.statusLabel = 'Diproses';
+      order.statusSub = 'Lunas Kasir · Di dapur';
+      order.pillStyle = 'bg-light-warning-container text-light-on-warning-container';
+      order.primaryAction = 'Tandai Siap';
+      closeSheet('cashier-pay-sheet');
+      document.getElementById('cashier-code-input').value = '';
+      document.getElementById('orders-search-input').value = '';
+      renderOrders();
+      showToast(order.id + ' dibayar lunas & dikirim ke dapur');
+    }
+
+    function openOrderDetail(id) {
+      const order = ORDERS.find(o => o.id === id);
+      if (!order) return;
+      selectedOrderId = id;
+
+      const badge = document.getElementById('sheet-badge');
+      badge.textContent = order.table;
+      badge.className = `w-11 h-11 rounded-lg ${order.badgeStyle} flex items-center justify-center font-headline text-headline-md shrink-0`;
+
+      document.getElementById('sheet-customer').textContent = order.customer;
+      document.getElementById('sheet-meta').textContent = `${order.id} · ${order.tableLabel} · ${order.time}`;
+
+      const pill = document.getElementById('sheet-status-pill');
+      pill.textContent = order.statusLabel;
+      pill.className = `px-gutter-sm py-1 rounded-full ${order.pillStyle} font-label text-label-sm shrink-0`;
+
+      document.getElementById('sheet-items-list').innerHTML = order.items.map(item => `
+        <div class="flex items-center justify-between font-body text-body-md">
+          <span class="text-light-on-surface">${item.qty}x ${item.name}</span>
+          <span class="text-light-on-surface tabular-nums">${formatRp(item.price * item.qty)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('sheet-total').textContent = formatRp(order.total);
+      document.getElementById('sheet-transfer-table').value = order.table;
+      document.getElementById('sheet-primary-btn').textContent = order.primaryAction;
+
+      openSheet('order-detail-sheet');
+    }
+
+    function handleCardPrimaryAction(id) {
+      const order = ORDERS.find(o => o.id === id);
+      if (!order) return;
+      if (order.statusKey === 'unpaid') {
+        openCashierPaySheet(order.id);
+        return;
+      } else if (order.statusKey === 'progress') {
+        order.statusKey = 'ready';
+        order.statusLabel = 'Siap Saji';
+        order.statusSub = 'Siap diantar ke meja';
+        order.pillStyle = 'bg-light-success-container text-light-on-success-container';
+        order.primaryAction = 'Selesaikan';
+        showToast(order.id + ' ditandai Siap Saji');
+      } else if (order.statusKey === 'ready') {
+        order.statusKey = 'completed';
+        order.statusLabel = 'Selesai';
+        order.statusSub = 'Pesanan selesai';
+        order.pillStyle = 'bg-light-surface-container text-light-on-surface-variant';
+        order.primaryAction = 'Cetak Nota';
+        showToast(order.id + ' selesai dilayani');
+      } else {
+        showToast('Nota ' + order.id + ' dicetak ulang');
+      }
+      renderOrders();
+    }
+
+    function advanceActiveOrder() {
+      if (!selectedOrderId) return;
+      handleCardPrimaryAction(selectedOrderId);
+      closeSheet('order-detail-sheet');
+    }
+
+    function transferTable(newTable) {
+      const order = ORDERS.find(o => o.id === selectedOrderId);
+      if (!order) return;
+      order.table = newTable;
+      order.tableLabel = newTable === 'TA' ? 'Takeaway' : 'Meja ' + newTable.replace('M', '');
+      renderOrders();
+      showToast(order.id + ' dipindahkan ke ' + order.tableLabel);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.hidden = true;
+      }, 2600);
+    }
+
+    function openSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      clearTimeout(sheetTimers[id]);
+      el.hidden = false;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.setAttribute('data-open', 'true');
+        });
+      });
+    }
+
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      clearTimeout(sheetTimers[id]);
+      el.setAttribute('data-open', 'false');
+      sheetTimers[id] = setTimeout(() => {
+        if (el.getAttribute('data-open') === 'false') {
+          el.hidden = true;
+        }
+      }, 200);
+    }
+
+    renderOrders();
+  </script>
+
+
+</body></html>

@@ -204,7 +204,7 @@ func (s *Service) Update(ctx context.Context, scope *tenantcontext.Scope, userID
 
 // ListMembers returns the users granted access to an outlet.
 func (s *Service) ListMembers(ctx context.Context, scope *tenantcontext.Scope, userID, outletID string) ([]Member, error) {
-	outlet, err := s.authorizeOutlet(ctx, scope, userID, outletID)
+	outlet, err := Authorize(ctx, s.queries, scope, userID, outletID)
 	if err != nil {
 		return nil, err
 	}
@@ -233,7 +233,7 @@ func (s *Service) AddMember(ctx context.Context, scope *tenantcontext.Scope, act
 		return apperr.TenantInvalid("Tenant tidak valid")
 	}
 
-	outlet, err := s.authorizeOutlet(ctx, scope, actorUserID, outletID)
+	outlet, err := Authorize(ctx, s.queries, scope, actorUserID, outletID)
 	if err != nil {
 		return err
 	}
@@ -274,7 +274,7 @@ func (s *Service) AddMember(ctx context.Context, scope *tenantcontext.Scope, act
 
 // RemoveMember revokes a user's access to an outlet.
 func (s *Service) RemoveMember(ctx context.Context, scope *tenantcontext.Scope, actorUserID, outletID, memberUserID string) error {
-	outlet, err := s.authorizeOutlet(ctx, scope, actorUserID, outletID)
+	outlet, err := Authorize(ctx, s.queries, scope, actorUserID, outletID)
 	if err != nil {
 		return err
 	}
@@ -304,9 +304,13 @@ func (s *Service) RemoveMember(ctx context.Context, scope *tenantcontext.Scope, 
 	return nil
 }
 
-// authorizeOutlet loads an outlet within the tenant and verifies the caller may
-// access it: Owners have tenant-wide access, other roles need an outlet grant.
-func (s *Service) authorizeOutlet(ctx context.Context, scope *tenantcontext.Scope, userID, outletID string) (sqlc.Outlet, error) {
+// Authorize loads an outlet within the caller's tenant and verifies the caller
+// may access it: Owners have tenant-wide access, other roles need an outlet
+// grant. Out-of-scope outlets return 404 so resources cannot be enumerated.
+//
+// It is exported so other outlet-scoped modules (menu catalog, uploads) reuse
+// the same rule instead of re-implementing it.
+func Authorize(ctx context.Context, queries *sqlc.Queries, scope *tenantcontext.Scope, userID, outletID string) (sqlc.Outlet, error) {
 	tenantID, err := db.ParseUUID(scope.TenantID)
 	if err != nil {
 		return sqlc.Outlet{}, apperr.TenantInvalid("Tenant tidak valid")
@@ -317,7 +321,7 @@ func (s *Service) authorizeOutlet(ctx context.Context, scope *tenantcontext.Scop
 		return sqlc.Outlet{}, apperr.NotFound("Outlet tidak ditemukan")
 	}
 
-	outlet, err := s.queries.GetOutletForTenant(ctx, sqlc.GetOutletForTenantParams{ID: id, TenantID: tenantID})
+	outlet, err := queries.GetOutletForTenant(ctx, sqlc.GetOutletForTenantParams{ID: id, TenantID: tenantID})
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return sqlc.Outlet{}, apperr.NotFound("Outlet tidak ditemukan")
@@ -330,7 +334,7 @@ func (s *Service) authorizeOutlet(ctx context.Context, scope *tenantcontext.Scop
 		if err != nil {
 			return sqlc.Outlet{}, apperr.Unauthorized("Sesi tidak valid, silakan login kembali")
 		}
-		if _, err := s.queries.GetOutletMembership(ctx, sqlc.GetOutletMembershipParams{OutletID: id, UserID: uid}); err != nil {
+		if _, err := queries.GetOutletMembership(ctx, sqlc.GetOutletMembershipParams{OutletID: id, UserID: uid}); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return sqlc.Outlet{}, apperr.Forbidden("Anda tidak memiliki akses ke outlet ini")
 			}

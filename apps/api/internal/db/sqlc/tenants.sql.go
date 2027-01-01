@@ -14,7 +14,7 @@ import (
 const createTenant = `-- name: CreateTenant :one
 INSERT INTO tenants (name, slug)
 VALUES ($1, $2)
-RETURNING id, name, slug, status, created_at, updated_at
+RETURNING id, name, slug, status, created_at, updated_at, contact_email, contact_phone, timezone, latitude, longitude, logo_key
 `
 
 type CreateTenantParams struct {
@@ -32,12 +32,27 @@ func (q *Queries) CreateTenant(ctx context.Context, arg CreateTenantParams) (Ten
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.ContactEmail,
+		&i.ContactPhone,
+		&i.Timezone,
+		&i.Latitude,
+		&i.Longitude,
+		&i.LogoKey,
 	)
 	return i, err
 }
 
+const deleteTenantOperatingHours = `-- name: DeleteTenantOperatingHours :exec
+DELETE FROM tenant_operating_hours WHERE tenant_id = $1
+`
+
+func (q *Queries) DeleteTenantOperatingHours(ctx context.Context, tenantID pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteTenantOperatingHours, tenantID)
+	return err
+}
+
 const getTenantByID = `-- name: GetTenantByID :one
-SELECT id, name, slug, status, created_at, updated_at FROM tenants WHERE id = $1
+SELECT id, name, slug, status, created_at, updated_at, contact_email, contact_phone, timezone, latitude, longitude, logo_key FROM tenants WHERE id = $1
 `
 
 func (q *Queries) GetTenantByID(ctx context.Context, id pgtype.UUID) (Tenant, error) {
@@ -50,12 +65,18 @@ func (q *Queries) GetTenantByID(ctx context.Context, id pgtype.UUID) (Tenant, er
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.ContactEmail,
+		&i.ContactPhone,
+		&i.Timezone,
+		&i.Latitude,
+		&i.Longitude,
+		&i.LogoKey,
 	)
 	return i, err
 }
 
 const getTenantBySlug = `-- name: GetTenantBySlug :one
-SELECT id, name, slug, status, created_at, updated_at FROM tenants WHERE slug = $1
+SELECT id, name, slug, status, created_at, updated_at, contact_email, contact_phone, timezone, latitude, longitude, logo_key FROM tenants WHERE slug = $1
 `
 
 func (q *Queries) GetTenantBySlug(ctx context.Context, slug string) (Tenant, error) {
@@ -68,12 +89,122 @@ func (q *Queries) GetTenantBySlug(ctx context.Context, slug string) (Tenant, err
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.ContactEmail,
+		&i.ContactPhone,
+		&i.Timezone,
+		&i.Latitude,
+		&i.Longitude,
+		&i.LogoKey,
 	)
 	return i, err
 }
 
+const getTenantWithStats = `-- name: GetTenantWithStats :one
+SELECT
+    t.id, t.name, t.slug, t.status, t.created_at, t.updated_at, t.contact_email, t.contact_phone, t.timezone, t.latitude, t.longitude, t.logo_key,
+    (SELECT count(*) FROM outlets o WHERE o.tenant_id = t.id) AS outlet_count,
+    (SELECT count(*) FROM tenant_memberships tm WHERE tm.tenant_id = t.id) AS member_count
+FROM tenants t
+WHERE t.id = $1
+`
+
+type GetTenantWithStatsRow struct {
+	ID           pgtype.UUID        `json:"id"`
+	Name         string             `json:"name"`
+	Slug         string             `json:"slug"`
+	Status       TenantStatus       `json:"status"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+	ContactEmail pgtype.Text        `json:"contact_email"`
+	ContactPhone pgtype.Text        `json:"contact_phone"`
+	Timezone     string             `json:"timezone"`
+	Latitude     pgtype.Float8      `json:"latitude"`
+	Longitude    pgtype.Float8      `json:"longitude"`
+	LogoKey      pgtype.Text        `json:"logo_key"`
+	OutletCount  int64              `json:"outlet_count"`
+	MemberCount  int64              `json:"member_count"`
+}
+
+func (q *Queries) GetTenantWithStats(ctx context.Context, id pgtype.UUID) (GetTenantWithStatsRow, error) {
+	row := q.db.QueryRow(ctx, getTenantWithStats, id)
+	var i GetTenantWithStatsRow
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Slug,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ContactEmail,
+		&i.ContactPhone,
+		&i.Timezone,
+		&i.Latitude,
+		&i.Longitude,
+		&i.LogoKey,
+		&i.OutletCount,
+		&i.MemberCount,
+	)
+	return i, err
+}
+
+const insertTenantOperatingHour = `-- name: InsertTenantOperatingHour :exec
+INSERT INTO tenant_operating_hours (tenant_id, day_of_week, is_closed, open_time, close_time)
+VALUES ($1, $2, $3, $4, $5)
+`
+
+type InsertTenantOperatingHourParams struct {
+	TenantID  pgtype.UUID `json:"tenant_id"`
+	DayOfWeek int16       `json:"day_of_week"`
+	IsClosed  bool        `json:"is_closed"`
+	OpenTime  pgtype.Time `json:"open_time"`
+	CloseTime pgtype.Time `json:"close_time"`
+}
+
+func (q *Queries) InsertTenantOperatingHour(ctx context.Context, arg InsertTenantOperatingHourParams) error {
+	_, err := q.db.Exec(ctx, insertTenantOperatingHour,
+		arg.TenantID,
+		arg.DayOfWeek,
+		arg.IsClosed,
+		arg.OpenTime,
+		arg.CloseTime,
+	)
+	return err
+}
+
+const listTenantOperatingHours = `-- name: ListTenantOperatingHours :many
+SELECT tenant_id, day_of_week, is_closed, open_time, close_time FROM tenant_operating_hours
+WHERE tenant_id = $1
+ORDER BY day_of_week
+`
+
+func (q *Queries) ListTenantOperatingHours(ctx context.Context, tenantID pgtype.UUID) ([]TenantOperatingHour, error) {
+	rows, err := q.db.Query(ctx, listTenantOperatingHours, tenantID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []TenantOperatingHour
+	for rows.Next() {
+		var i TenantOperatingHour
+		if err := rows.Scan(
+			&i.TenantID,
+			&i.DayOfWeek,
+			&i.IsClosed,
+			&i.OpenTime,
+			&i.CloseTime,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listTenants = `-- name: ListTenants :many
-SELECT id, name, slug, status, created_at, updated_at FROM tenants
+SELECT id, name, slug, status, created_at, updated_at, contact_email, contact_phone, timezone, latitude, longitude, logo_key FROM tenants
 ORDER BY created_at DESC, id
 LIMIT $1 OFFSET $2
 `
@@ -99,6 +230,12 @@ func (q *Queries) ListTenants(ctx context.Context, arg ListTenantsParams) ([]Ten
 			&i.Status,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.ContactEmail,
+			&i.ContactPhone,
+			&i.Timezone,
+			&i.Latitude,
+			&i.Longitude,
+			&i.LogoKey,
 		); err != nil {
 			return nil, err
 		}
@@ -110,11 +247,175 @@ func (q *Queries) ListTenants(ctx context.Context, arg ListTenantsParams) ([]Ten
 	return items, nil
 }
 
+const listTenantsWithStats = `-- name: ListTenantsWithStats :many
+SELECT
+    t.id, t.name, t.slug, t.status, t.created_at, t.updated_at, t.contact_email, t.contact_phone, t.timezone, t.latitude, t.longitude, t.logo_key,
+    (SELECT count(*) FROM outlets o WHERE o.tenant_id = t.id) AS outlet_count,
+    (SELECT count(*) FROM tenant_memberships tm WHERE tm.tenant_id = t.id) AS member_count
+FROM tenants t
+WHERE (
+    $3::text = ''
+    OR t.name ILIKE '%' || $3 || '%'
+    OR t.slug ILIKE '%' || $3 || '%'
+)
+ORDER BY t.created_at DESC, t.id
+LIMIT $1 OFFSET $2
+`
+
+type ListTenantsWithStatsParams struct {
+	Limit  int32  `json:"limit"`
+	Offset int32  `json:"offset"`
+	Search string `json:"search"`
+}
+
+type ListTenantsWithStatsRow struct {
+	ID           pgtype.UUID        `json:"id"`
+	Name         string             `json:"name"`
+	Slug         string             `json:"slug"`
+	Status       TenantStatus       `json:"status"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
+	ContactEmail pgtype.Text        `json:"contact_email"`
+	ContactPhone pgtype.Text        `json:"contact_phone"`
+	Timezone     string             `json:"timezone"`
+	Latitude     pgtype.Float8      `json:"latitude"`
+	Longitude    pgtype.Float8      `json:"longitude"`
+	LogoKey      pgtype.Text        `json:"logo_key"`
+	OutletCount  int64              `json:"outlet_count"`
+	MemberCount  int64              `json:"member_count"`
+}
+
+// Platform tenant listing with the outlet and member counts the admin needs.
+func (q *Queries) ListTenantsWithStats(ctx context.Context, arg ListTenantsWithStatsParams) ([]ListTenantsWithStatsRow, error) {
+	rows, err := q.db.Query(ctx, listTenantsWithStats, arg.Limit, arg.Offset, arg.Search)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListTenantsWithStatsRow
+	for rows.Next() {
+		var i ListTenantsWithStatsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Name,
+			&i.Slug,
+			&i.Status,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+			&i.ContactEmail,
+			&i.ContactPhone,
+			&i.Timezone,
+			&i.Latitude,
+			&i.Longitude,
+			&i.LogoKey,
+			&i.OutletCount,
+			&i.MemberCount,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const updateTenantName = `-- name: UpdateTenantName :one
+UPDATE tenants
+SET name = $2, updated_at = now()
+WHERE id = $1
+RETURNING id, name, slug, status, created_at, updated_at, contact_email, contact_phone, timezone, latitude, longitude, logo_key
+`
+
+type UpdateTenantNameParams struct {
+	ID   pgtype.UUID `json:"id"`
+	Name string      `json:"name"`
+}
+
+// Editable business information only. The slug is an immutable identifier and
+// ownership lives in tenant_memberships, so neither is updatable here.
+func (q *Queries) UpdateTenantName(ctx context.Context, arg UpdateTenantNameParams) (Tenant, error) {
+	row := q.db.QueryRow(ctx, updateTenantName, arg.ID, arg.Name)
+	var i Tenant
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Slug,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ContactEmail,
+		&i.ContactPhone,
+		&i.Timezone,
+		&i.Latitude,
+		&i.Longitude,
+		&i.LogoKey,
+	)
+	return i, err
+}
+
+const updateTenantProfile = `-- name: UpdateTenantProfile :one
+UPDATE tenants
+SET name = $1,
+    contact_email = $2,
+    contact_phone = $3,
+    timezone = $4,
+    latitude = $5,
+    longitude = $6,
+    logo_key = $7,
+    updated_at = now()
+WHERE id = $8
+RETURNING id, name, slug, status, created_at, updated_at, contact_email, contact_phone, timezone, latitude, longitude, logo_key
+`
+
+type UpdateTenantProfileParams struct {
+	Name         string        `json:"name"`
+	ContactEmail pgtype.Text   `json:"contact_email"`
+	ContactPhone pgtype.Text   `json:"contact_phone"`
+	Timezone     string        `json:"timezone"`
+	Latitude     pgtype.Float8 `json:"latitude"`
+	Longitude    pgtype.Float8 `json:"longitude"`
+	LogoKey      pgtype.Text   `json:"logo_key"`
+	ID           pgtype.UUID   `json:"id"`
+}
+
+// Editable business profile (Phase 7). Empty contact fields and absent
+// coordinates are stored as NULL; the slug and status are never edited here.
+func (q *Queries) UpdateTenantProfile(ctx context.Context, arg UpdateTenantProfileParams) (Tenant, error) {
+	row := q.db.QueryRow(ctx, updateTenantProfile,
+		arg.Name,
+		arg.ContactEmail,
+		arg.ContactPhone,
+		arg.Timezone,
+		arg.Latitude,
+		arg.Longitude,
+		arg.LogoKey,
+		arg.ID,
+	)
+	var i Tenant
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Slug,
+		&i.Status,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.ContactEmail,
+		&i.ContactPhone,
+		&i.Timezone,
+		&i.Latitude,
+		&i.Longitude,
+		&i.LogoKey,
+	)
+	return i, err
+}
+
 const updateTenantStatus = `-- name: UpdateTenantStatus :one
 UPDATE tenants
 SET status = $2, updated_at = now()
 WHERE id = $1
-RETURNING id, name, slug, status, created_at, updated_at
+RETURNING id, name, slug, status, created_at, updated_at, contact_email, contact_phone, timezone, latitude, longitude, logo_key
 `
 
 type UpdateTenantStatusParams struct {
@@ -132,6 +433,12 @@ func (q *Queries) UpdateTenantStatus(ctx context.Context, arg UpdateTenantStatus
 		&i.Status,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.ContactEmail,
+		&i.ContactPhone,
+		&i.Timezone,
+		&i.Latitude,
+		&i.Longitude,
+		&i.LogoKey,
 	)
 	return i, err
 }

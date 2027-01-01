@@ -3,3 +3,5 @@
 .env.*
 *.md
 bin/
+# locally uploaded menu images (local storage driver, ADR-014)
+uploads/

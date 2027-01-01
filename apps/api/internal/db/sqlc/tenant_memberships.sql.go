@@ -148,7 +148,8 @@ SELECT
     tm.updated_at,
     t.name AS tenant_name,
     t.slug AS tenant_slug,
-    t.status AS tenant_status
+    t.status AS tenant_status,
+    t.logo_key AS tenant_logo_key
 FROM tenant_memberships tm
 JOIN tenants t ON t.id = tm.tenant_id
 WHERE tm.user_id = $1
@@ -156,16 +157,17 @@ ORDER BY t.name, tm.tenant_id
 `
 
 type ListTenantMembershipsForUserRow struct {
-	ID           pgtype.UUID        `json:"id"`
-	TenantID     pgtype.UUID        `json:"tenant_id"`
-	UserID       pgtype.UUID        `json:"user_id"`
-	Role         MembershipRole     `json:"role"`
-	Status       MembershipStatus   `json:"status"`
-	CreatedAt    pgtype.Timestamptz `json:"created_at"`
-	UpdatedAt    pgtype.Timestamptz `json:"updated_at"`
-	TenantName   string             `json:"tenant_name"`
-	TenantSlug   string             `json:"tenant_slug"`
-	TenantStatus TenantStatus       `json:"tenant_status"`
+	ID            pgtype.UUID        `json:"id"`
+	TenantID      pgtype.UUID        `json:"tenant_id"`
+	UserID        pgtype.UUID        `json:"user_id"`
+	Role          MembershipRole     `json:"role"`
+	Status        MembershipStatus   `json:"status"`
+	CreatedAt     pgtype.Timestamptz `json:"created_at"`
+	UpdatedAt     pgtype.Timestamptz `json:"updated_at"`
+	TenantName    string             `json:"tenant_name"`
+	TenantSlug    string             `json:"tenant_slug"`
+	TenantStatus  TenantStatus       `json:"tenant_status"`
+	TenantLogoKey pgtype.Text        `json:"tenant_logo_key"`
 }
 
 func (q *Queries) ListTenantMembershipsForUser(ctx context.Context, userID pgtype.UUID) ([]ListTenantMembershipsForUserRow, error) {
@@ -188,6 +190,7 @@ func (q *Queries) ListTenantMembershipsForUser(ctx context.Context, userID pgtyp
 			&i.TenantName,
 			&i.TenantSlug,
 			&i.TenantStatus,
+			&i.TenantLogoKey,
 		); err != nil {
 			return nil, err
 		}

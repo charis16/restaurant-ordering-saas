@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Nusantara — Merchant Overview Staff (iOS/macOS)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .emil-press {
+      transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out), background-color 160ms var(--ease-out);
+      will-change: transform;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .emil-press:active {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .emil-hover-row:hover {
+        background-color: rgba(142, 142, 147, 0.08);
+      }
+    }
+
+    .emil-sheet-backdrop {
+      opacity: 0;
+      transition: opacity 220ms var(--ease-out);
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-backdrop {
+      opacity: 1;
+    }
+
+    .emil-sheet-panel {
+      transform: translateY(16px) scale(0.98);
+      opacity: 0;
+      transition: transform 260ms var(--ease-drawer), opacity 200ms var(--ease-out);
+      will-change: transform, opacity;
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .emil-sheet[data-open="false"] .emil-sheet-panel {
+      transition-duration: 180ms;
+    }
+
+    /* Collapsible Sidebar Support */
+    #overview-sidebar[data-collapsed="true"] .sidebar-label,
+    #overview-sidebar[data-collapsed="true"] .sidebar-soon,
+    #overview-sidebar[data-collapsed="true"] .sidebar-tenant-text {
+      display: none;
+    }
+    #overview-sidebar[data-collapsed="true"] .sidebar-nav-item {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    #overview-sidebar[data-collapsed="true"] .sidebar-brand-row {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+    #overview-sidebar[data-collapsed="true"] .sidebar-tenant-row {
+      justify-content: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .emil-press,
+      .emil-sheet-backdrop,
+      .emil-sheet-panel {
+        transition: opacity 150ms ease !important;
+        transform: none !important;
+      }
+      .emil-press:active {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen flex bg-light-surface">
+
+    <!-- Collapsible Apple-style Sidebar (Desktop) -->
+    <aside id="overview-sidebar" data-collapsed="false" class="hidden lg:flex w-64 shrink-0 flex-col justify-between bg-light-surface-container-low border-r border-light-outline-variant/40 min-h-screen sticky top-0 self-start">
+      <div class="flex flex-col gap-gutter-lg p-gutter-md">
+        <!-- Brand Header + Collapse Toggle -->
+        <div class="sidebar-brand-row flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">restaurant</span>
+            </div>
+            <span class="sidebar-label font-headline text-headline-md text-light-on-surface truncate" data-design-text-token="headline-md">Restaurant Ordering</span>
+          </div>
+          <button
+            type="button"
+            onclick="toggleSidebar()"
+            aria-label="Perkecil atau perluas sidebar"
+            title="Perkecil / perluas sidebar"
+            class="emil-press w-7 h-7 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center shrink-0"
+          >
+            <span id="sidebar-toggle-icon" class="material-symbols-outlined text-base" aria-hidden="true">chevron_left</span>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Navigasi Utama" class="flex flex-col gap-gutter-xs">
+          <a
+            href="#"
+            aria-current="page"
+            title="Overview"
+            class="sidebar-nav-item emil-press flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md bg-light-surface-container-lowest text-light-primary shadow-sm min-h-10"
+          >
+            <span class="material-symbols-outlined text-xl shrink-0" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">grid_view</span>
+            <span class="sidebar-label font-label text-label-lg" data-design-text-token="label-lg">Overview</span>
+          </a>
+
+          <a
+            href="../merchant-orders-redesign/MerchantOrdersRedesign.html"
+            title="Orders"
+            class="sidebar-nav-item emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10"
+          >
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant shrink-0" aria-hidden="true">receipt_long</span>
+            <span class="sidebar-label font-body text-body-md" data-design-text-token="body-md">Orders</span>
+          </a>
+
+          <a
+            href="../merchant-cashier/MerchantCashier.html"
+            title="Kasir"
+            class="sidebar-nav-item emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10"
+          >
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant shrink-0" aria-hidden="true">point_of_sale</span>
+            <span class="sidebar-label font-body text-body-md" data-design-text-token="body-md">Kasir</span>
+          </a>
+
+          <a
+            href="../merchant-menu-redesign/MerchantMenuRedesign.html"
+            title="Menu"
+            class="sidebar-nav-item emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10"
+          >
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant shrink-0" aria-hidden="true">menu_book</span>
+            <span class="sidebar-label font-body text-body-md" data-design-text-token="body-md">Menu</span>
+          </a>
+
+          <a
+            href="../merchant-tables/MerchantTables.html"
+            title="Tables &amp; QR"
+            class="sidebar-nav-item emil-press emil-hover-row flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded-md text-light-on-surface min-h-10"
+          >
+            <span class="material-symbols-outlined text-xl text-light-on-surface-variant shrink-0" aria-hidden="true">qr_code_2</span>
+            <span class="sidebar-label font-body text-body-md" data-design-text-token="body-md">Tables &amp; QR</span>
+          </a>
+
+          <div class="my-gutter-xs border-t border-light-outline-variant/30"></div>
+
+          <div title="Outlets (Segera hadir)" class="sidebar-nav-item flex items-center justify-between px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant min-h-10">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-xl shrink-0" aria-hidden="true">storefront</span>
+              <span class="sidebar-label font-body text-body-md" data-design-text-token="body-md">Outlets</span>
+            </div>
+            <span class="sidebar-soon px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">SOON</span>
+          </div>
+
+          <div title="Staff &amp; access (Segera hadir)" class="sidebar-nav-item flex items-center justify-between px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant min-h-10">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-xl shrink-0" aria-hidden="true">group</span>
+              <span class="sidebar-label font-body text-body-md" data-design-text-token="body-md">Staff &amp; access</span>
+            </div>
+            <span class="sidebar-soon px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">SOON</span>
+          </div>
+
+          <div title="Settings (Segera hadir)" class="sidebar-nav-item flex items-center justify-between px-gutter-md py-gutter-sm rounded-md text-light-on-surface-variant min-h-10">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-xl shrink-0" aria-hidden="true">settings</span>
+              <span class="sidebar-label font-body text-body-md" data-design-text-token="body-md">Settings</span>
+            </div>
+            <span class="sidebar-soon px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">SOON</span>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Active Tenant Footer -->
+      <div class="p-gutter-md border-t border-light-outline-variant/30">
+        <div class="flex flex-col gap-gutter-xs px-gutter-xs">
+          <span class="sidebar-tenant-text font-label text-label-sm text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-sm">Tenant Aktif</span>
+          <div class="sidebar-tenant-row flex items-center gap-gutter-sm pt-gutter-xs">
+            <div class="w-7 h-7 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">
+              <span data-design-text-token="label-sm">W</span>
+            </div>
+            <span class="sidebar-tenant-text font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Warung Nusantara</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Sticky Translucent Top Bar: Merchant Name + Role Pill (No Email) -->
+      <header class="sticky top-0 z-30 bg-light-surface/85 backdrop-blur-md border-b border-light-outline-variant/30 px-page-margin lg:px-gutter-xl py-gutter-md">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <div class="lg:hidden w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-lg" aria-hidden="true">restaurant</span>
+            </div>
+            <div class="flex items-center gap-gutter-sm min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Warung Nusantara</span>
+              <span class="hidden md:inline-block font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">· Dashboard Merchant</span>
+            </div>
+          </div>
+
+          <div class="relative shrink-0">
+            <button
+              type="button"
+              id="profile-menu-btn"
+              onclick="toggleProfileMenu()"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              class="emil-press flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-full emil-hover-row"
+            >
+              <div class="w-9 h-9 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center overflow-hidden shrink-0 border border-light-outline-variant/30">
+                <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">SR</span>
+              </div>
+              <div class="text-right">
+                <p class="font-title text-title-md text-light-on-surface leading-tight" data-design-text-token="title-md">Siti Rahma</p>
+                <p class="font-label text-label-sm text-light-primary" data-design-text-token="label-sm">Staff · Kasir</p>
+              </div>
+              <span id="profile-menu-chevron" class="material-symbols-outlined text-lg text-light-on-surface-variant transition-transform duration-200" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div
+              id="profile-menu"
+              role="menu"
+              hidden
+              class="absolute right-0 mt-gutter-xs w-48 rounded-xl bg-light-surface-container-lowest shadow-xl border border-light-outline-variant/40 p-gutter-xs z-40"
+            >
+              <a
+                href="../merchant-settings/MerchantSettings.html"
+                role="menuitem"
+                class="emil-press emil-hover-row flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg text-light-on-surface min-h-10"
+              >
+                <span class="material-symbols-outlined text-lg text-light-on-surface-variant" aria-hidden="true">settings</span>
+                <span class="font-body text-body-md" data-design-text-token="body-md">Pengaturan</span>
+              </a>
+              <div class="my-gutter-xs border-t border-light-outline-variant/30"></div>
+              <button
+                type="button"
+                role="menuitem"
+                onclick="closeProfileMenu(); openSheet('logout-sheet')"
+                class="emil-press emil-hover-row w-full flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-lg text-light-error min-h-10"
+              >
+                <span class="material-symbols-outlined text-lg" aria-hidden="true">logout</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">Keluar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Dashboard Content -->
+      <main class="flex-1 px-page-margin lg:px-gutter-xl pt-gutter-lg pb-28 lg:pb-gutter-xl">
+        <div class="max-w-7xl mx-auto flex flex-col gap-gutter-lg">
+
+          <!-- Page Title + Period Filter -->
+          <section aria-label="Ringkasan Penjualan" class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <h1
+                id="page-title"
+                data-component-id="typography-display"
+                data-component-type="typography"
+                data-component-variant="display"
+                data-design-text-token="display-lg"
+                class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface text-balance"
+              >Overview Penjualan</h1>
+              <p id="page-subtitle" class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">Pantau performa penjualan hari ini dan tren 7 hari terakhir.</p>
+            </div>
+
+            <!-- Interactive Period Switcher for Breakdown (Owner only) -->
+            <div id="period-switcher" class="inline-flex items-center p-1 rounded-full bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/30 self-start sm:self-auto" role="group" aria-label="Filter periode rincian">
+              <button
+                type="button"
+                id="period-btn-today"
+                onclick="setPeriod('today')"
+                class="emil-press px-gutter-md py-1.5 rounded-full bg-light-secondary-container text-light-primary font-label text-label-md min-h-9"
+              >
+                <span data-design-text-token="label-md">Hari Ini</span>
+              </button>
+              <button
+                type="button"
+                id="period-btn-week"
+                onclick="setPeriod('week')"
+                class="emil-press px-gutter-md py-1.5 rounded-full text-light-on-surface-variant font-label text-label-md min-h-9"
+              >
+                <span data-design-text-token="label-md">7 Hari Terakhir</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Top 4 KPI Cards (Dynamic for Owner vs Staff) -->
+          <section id="kpi-grid" aria-label="Metrik Utama" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+            <!-- Rendered by JS -->
+          </section>
+
+          <!-- Main Bento Grid: 7-Day Sales Chart + Payment Methods -->
+          <section aria-label="Grafik Penjualan dan Metode Pembayaran" class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+
+            <!-- Left (8 cols): Tren Penjualan 7 Hari Terakhir -->
+            <article class="xl:col-span-8 h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 id="chart-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Tren Penjualan 7 Hari Terakhir</h2>
+                  <p id="chart-subtitle" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Klik salah satu hari untuk melihat rincian omzet dan jumlah pesanan.</p>
+                </div>
+
+                <!-- Metric Toggle: Omzet vs Pesanan (Owner only) -->
+                <div id="chart-metric-toggle" class="inline-flex items-center p-1 rounded-full bg-light-surface-container-low self-start sm:self-auto">
+                  <button
+                    type="button"
+                    id="metric-btn-revenue"
+                    onclick="setChartMetric('revenue')"
+                    class="emil-press px-gutter-md py-1 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm min-h-8"
+                  >Omzet (Rp)</button>
+                  <button
+                    type="button"
+                    id="metric-btn-orders"
+                    onclick="setChartMetric('orders')"
+                    class="emil-press px-gutter-md py-1 rounded-full text-light-on-surface-variant font-label text-label-sm min-h-8"
+                  >Pesanan</button>
+                </div>
+              </div>
+
+              <!-- 7-Day Interactive Bar Chart -->
+              <div id="weekly-chart" class="grid grid-cols-7 gap-gutter-sm sm:gap-gutter-md items-end pt-gutter-md min-h-56" role="list" aria-label="Grafik batang penjualan 7 hari terakhir">
+                <!-- Rendered by JS -->
+              </div>
+
+              <!-- Selected Day Summary Strip -->
+              <div class="rounded-lg bg-light-surface-container-low px-gutter-md py-gutter-sm flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2.5 h-2.5 rounded-full bg-light-primary shrink-0" aria-hidden="true"></span>
+                  <span id="selected-day-label" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Hari Ini (Kam, 1 Jan)</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-gutter-md font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                  <span id="selected-day-revenue" data-design-text-token="body-sm">Omzet: Rp 2.845.000</span>
+                  <span id="selected-day-orders" data-design-text-token="body-sm">64 pesanan</span>
+                  <span id="selected-day-peak" data-design-text-token="body-sm">Jam ramai: 12:00–13:30</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right (4 cols): Metode Pembayaran -->
+            <article class="xl:col-span-4 h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-lg">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 id="payment-title" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Metode Pembayaran</h2>
+                  <p id="payment-period-label" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Periode: Hari Ini</p>
+                </div>
+                <span class="material-symbols-outlined text-xl text-light-on-surface-variant" aria-hidden="true">account_balance_wallet</span>
+              </div>
+
+              <div id="payment-breakdown" class="flex flex-col gap-gutter-md">
+                <!-- Rendered by JS -->
+              </div>
+
+              <div class="pt-gutter-sm border-t border-light-outline-variant/30 flex items-center justify-between">
+                <span id="payment-total-label" class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Total Tercatat</span>
+                <span id="payment-total" class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">Rp 2.845.000</span>
+              </div>
+            </article>
+
+          </section>
+
+          <!-- Bottom Row: Best-Selling Menu & Peak Hours -->
+          <section aria-label="Menu Terlaris dan Jam Ramai" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+            <!-- Left (7 cols): Menu Terlaris -->
+            <article class="lg:col-span-7 h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Menu Terlaris</h2>
+                  <p id="top-menu-period-label" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Urutan berdasarkan porsi terjual hari ini</p>
+                </div>
+                <a href="../merchant-menu-redesign/MerchantMenuRedesign.html" class="emil-press inline-flex items-center gap-1 px-gutter-md py-1.5 rounded-full bg-light-surface-container-low text-light-primary font-label text-label-sm min-h-8">
+                  <span data-design-text-token="label-sm">Kelola Menu</span>
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_forward</span>
+                </a>
+              </div>
+
+              <div id="top-menu-list" class="flex flex-col divide-y divide-light-outline-variant/30">
+                <!-- Rendered by JS -->
+              </div>
+            </article>
+
+            <!-- Right (5 cols): Jam Ramai & Akses Cepat -->
+            <article class="lg:col-span-5 h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Distribusi Jam Ramai</h2>
+                  <p id="peak-period-label" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Aktivitas pesanan hari ini per sesi waktu</p>
+                </div>
+
+                <div id="peak-hours-list" class="flex flex-col gap-gutter-sm">
+                  <!-- Rendered by JS -->
+                </div>
+              </div>
+            </article>
+
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- Floating Mobile Bottom Pill Navigation -->
+    <nav aria-label="Navigasi Mobile" class="lg:hidden fixed bottom-gutter-lg left-page-margin right-page-margin z-30 rounded-full bg-light-surface-container-lowest/90 backdrop-blur-md shadow-xl border border-light-outline-variant/40 p-gutter-xs grid grid-cols-5 gap-gutter-xs">
+      <a href="#" aria-current="page" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-full bg-light-secondary-container text-light-primary min-h-12">
+        <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">grid_view</span>
+        <span class="font-label text-label-sm truncate" data-design-text-token="label-sm">Overview</span>
+      </a>
+      <a href="../merchant-orders-redesign/MerchantOrdersRedesign.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">receipt_long</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Orders</span>
+      </a>
+      <a href="../merchant-cashier/MerchantCashier.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">point_of_sale</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Kasir</span>
+      </a>
+      <a href="../merchant-menu-redesign/MerchantMenuRedesign.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">menu_book</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Menu</span>
+      </a>
+      <a href="../merchant-tables/MerchantTables.html" class="emil-press flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs px-gutter-sm rounded-full text-light-on-surface-variant min-h-12">
+        <span class="material-symbols-outlined text-xl" aria-hidden="true">qr_code_2</span>
+        <span class="font-body text-label-sm truncate" data-design-text-token="label-sm">Tables</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Sheet: Konfirmasi Keluar -->
+  <div id="logout-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end sm:items-center justify-center p-0 sm:p-gutter-lg">
+    <div onclick="closeSheet('logout-sheet')" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+    <div class="emil-sheet-panel relative z-10 w-full sm:max-w-sm rounded-t-xl sm:rounded-xl bg-light-surface p-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Keluar dari dashboard?</h2>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Sesi Siti Rahma (Staff · Kasir) akan diakhiri.</p>
+      </div>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" onclick="closeSheet('logout-sheet')" class="emil-press px-gutter-lg py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-md shadow-sm min-h-10">Batal</button>
+        <a href="../merchant-login/MerchantLogin.html" class="emil-press inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full bg-light-error text-light-on-error font-label text-label-md min-h-10">Keluar</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WEEKLY_DAYS = [
+      { id: 'd0', short: 'Jum', full: 'Jum, 26 Des', revenue: 2340000, orders: 52, peak: '18:30–20:00', isToday: false },
+      { id: 'd1', short: 'Sab', full: 'Sab, 27 Des', revenue: 3180000, orders: 71, peak: '12:30–14:00', isToday: false },
+      { id: 'd2', short: 'Min', full: 'Min, 28 Des', revenue: 3410000, orders: 76, peak: '12:00–14:00', isToday: false },
+      { id: 'd3', short: 'Sen', full: 'Sen, 29 Des', revenue: 2120000, orders: 48, peak: '12:00–13:15', isToday: false },
+      { id: 'd4', short: 'Sel', full: 'Sel, 30 Des', revenue: 2234000, orders: 49, peak: '12:00–13:30', isToday: false },
+      { id: 'd5', short: 'Rab', full: 'Rab, 31 Des', revenue: 2491000, orders: 52, peak: '18:00–19:30', isToday: false },
+      { id: 'd6', short: 'Kam', full: 'Hari Ini (Kam, 1 Jan)', revenue: 2845000, orders: 64, peak: '12:00–13:30', isToday: true }
+    ];
+
+    const PERIOD_DATA = {
+      today: {
+        label: 'Hari Ini',
+        avgValue: 'Rp 44.453',
+        avgSub: 'Rata-rata keranjang hari ini',
+        total: 'Rp 2.845.000',
+        payments: [
+          { name: 'QRIS Dinamis', amount: 1820000, pct: 64, count: '41 transaksi', barClass: 'bg-light-primary' },
+          { name: 'Tunai / Kasir', amount: 745000, pct: 26, count: '17 transaksi', barClass: 'bg-light-success' },
+          { name: 'Kartu / EDC', amount: 280000, pct: 10, count: '6 transaksi', barClass: 'bg-light-warning' }
+        ],
+        topMenus: [
+          { name: 'Nasi Goreng Kampung', sold: '28 porsi', revenue: 1064000, share: '37%', img: '../../images/nasi_goreng_kampung.jpg' },
+          { name: 'Ayam Bakar Taliwang', sold: '19 porsi', revenue: 912000, share: '32%', img: '../../images/ayam_bakar_taliwang.jpg' },
+          { name: 'Es Teh Manis', sold: '42 gelas', revenue: 420000, share: '15%', img: '../../images/es_teh_manis.jpg' }
+        ],
+        peaks: [
+          { window: 'Pagi · 08:00–11:00', orders: '12 pesanan', revenue: 'Rp 495.000', pct: 32, badge: null },
+          { window: 'Siang · 11:00–15:00', orders: '33 pesanan', revenue: 'Rp 1.480.000', pct: 86, badge: 'Puncak' },
+          { window: 'Sore & Malam · 15:00–21:30', orders: '19 pesanan', revenue: 'Rp 870.000', pct: 52, badge: null }
+        ]
+      },
+      week: {
+        label: '7 Hari Terakhir',
+        avgValue: 'Rp 45.194',
+        avgSub: 'Rata-rata keranjang 7 hari terakhir',
+        total: 'Rp 18.620.000',
+        payments: [
+          { name: 'QRIS Dinamis', amount: 11544000, pct: 62, count: '258 transaksi', barClass: 'bg-light-primary' },
+          { name: 'Tunai / Kasir', amount: 5027000, pct: 27, count: '112 transaksi', barClass: 'bg-light-success' },
+          { name: 'Kartu / EDC', amount: 2049000, pct: 11, count: '42 transaksi', barClass: 'bg-light-warning' }
+        ],
+        topMenus: [
+          { name: 'Nasi Goreng Kampung', sold: '184 porsi', revenue: 6992000, share: '38%', img: '../../images/nasi_goreng_kampung.jpg' },
+          { name: 'Ayam Bakar Taliwang', sold: '129 porsi', revenue: 6192000, share: '33%', img: '../../images/ayam_bakar_taliwang.jpg' },
+          { name: 'Es Teh Manis', sold: '268 gelas', revenue: 2680000, share: '14%', img: '../../images/es_teh_manis.jpg' }
+        ],
+        peaks: [
+          { window: 'Pagi · 08:00–11:00', orders: '78 pesanan', revenue: 'Rp 3.210.000', pct: 34, badge: null },
+          { window: 'Siang · 11:00–15:00', orders: '204 pesanan', revenue: 'Rp 9.480.000', pct: 90, badge: 'Puncak' },
+          { window: 'Sore & Malam · 15:00–21:30', orders: '130 pesanan', revenue: 'Rp 5.930.000', pct: 58, badge: null }
+        ]
+      }
+    };
+
+    let currentRole = 'owner';
+    let currentPeriod = 'today';
+    let currentMetric = 'revenue';
+    let selectedDayId = 'd6';
+    const sheetTimers = {};
+
+    function formatRp(num) {
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function toggleSidebar() {
+      const aside = document.getElementById('overview-sidebar');
+      const icon = document.getElementById('sidebar-toggle-icon');
+      const collapsed = aside.getAttribute('data-collapsed') === 'true';
+      if (collapsed) {
+        aside.setAttribute('data-collapsed', 'false');
+        aside.classList.remove('w-20');
+        aside.classList.add('w-64');
+        icon.textContent = 'chevron_left';
+      } else {
+        aside.setAttribute('data-collapsed', 'true');
+        aside.classList.remove('w-64');
+        aside.classList.add('w-20');
+        icon.textContent = 'chevron_right';
+      }
+    }
+
+    function setRole(role) {
+      currentRole = role;
+      const btnOwner = document.getElementById('role-btn-owner');
+      const btnStaff = document.getElementById('role-btn-staff');
+      const periodSwitcher = document.getElementById('period-switcher');
+      const chartToggle = document.getElementById('chart-metric-toggle');
+
+      if (role === 'owner') {
+        if (btnOwner && btnStaff) {
+          btnOwner.className = 'emil-press px-gutter-sm py-1 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm min-h-8';
+          btnStaff.className = 'emil-press px-gutter-sm py-1 rounded-full text-light-on-surface-variant font-label text-label-sm min-h-8';
+        }
+        periodSwitcher.hidden = false;
+        chartToggle.hidden = false;
+        document.getElementById('page-title').textContent = 'Overview Penjualan';
+        document.getElementById('page-subtitle').textContent = 'Pantau performa penjualan hari ini dan tren 7 hari terakhir.';
+        document.getElementById('chart-title').textContent = 'Tren Penjualan 7 Hari Terakhir';
+        document.getElementById('chart-subtitle').textContent = 'Klik salah satu hari untuk melihat rincian omzet dan jumlah pesanan.';
+        document.getElementById('payment-title').textContent = 'Metode Pembayaran';
+        document.getElementById('payment-total-label').textContent = 'Total Tercatat';
+      } else {
+        if (btnOwner && btnStaff) {
+          btnStaff.className = 'emil-press px-gutter-sm py-1 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm min-h-8';
+          btnOwner.className = 'emil-press px-gutter-sm py-1 rounded-full text-light-on-surface-variant font-label text-label-sm min-h-8';
+        }
+        currentPeriod = 'today';
+        currentMetric = 'orders';
+        periodSwitcher.hidden = true;
+        chartToggle.hidden = true;
+        document.getElementById('page-title').textContent = 'Overview Shift Hari Ini';
+        document.getElementById('page-subtitle').textContent = 'Pantau antrean pesanan, transaksi shift, dan menu terlaris hari ini.';
+        document.getElementById('chart-title').textContent = 'Volume Pesanan 7 Hari';
+        document.getElementById('chart-subtitle').textContent = 'Jumlah pesanan masuk per hari tanpa nominal pendapatan.';
+        document.getElementById('payment-title').textContent = 'Transaksi Hari Ini';
+        document.getElementById('payment-total-label').textContent = 'Total Transaksi';
+      }
+
+      renderKPIs();
+      renderWeeklyChart();
+      renderPeriodDetails();
+    }
+
+    function renderKPIs() {
+      const kpiGrid = document.getElementById('kpi-grid');
+      if (currentRole === 'owner') {
+        const data = PERIOD_DATA[currentPeriod];
+        kpiGrid.innerHTML = `
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Penjualan Hari Ini</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">+14,2%</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">Rp 2.845.000</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Kemarin: Rp 2.491.000</p>
+            </div>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Pesanan Hari Ini</span>
+              <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">receipt_long</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">64 pesanan</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">48 selesai · 16 sedang diproses</p>
+            </div>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Rata-rata Pesanan</span>
+              <span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">payments</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">${data.avgValue}</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">${data.avgSub}</p>
+            </div>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Penjualan 7 Hari</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">+9,8%</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">Rp 18.620.000</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">412 total pesanan minggu ini</p>
+            </div>
+          </article>
+        `;
+      } else {
+        kpiGrid.innerHTML = `
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Pesanan Hari Ini</span>
+              <span class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">receipt_long</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">64 pesanan</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">48 selesai · 16 sedang diproses</p>
+            </div>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Antrean Dapur</span>
+              <span class="px-gutter-sm py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm tabular-nums" data-design-text-token="label-sm">Aktif</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">16 pesanan</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">12 dimasak · 4 siap diantar</p>
+            </div>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Menunggu Kasir</span>
+              <span class="w-8 h-8 rounded-full bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">point_of_sale</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">4 tagihan</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Perlu konfirmasi pembayaran</p>
+            </div>
+          </article>
+
+          <article class="h-full rounded-xl bg-light-surface-container-lowest p-gutter-lg shadow-sm border border-light-outline-variant/20 flex flex-col justify-between gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Kas Tunai Shift Ini</span>
+              <span class="w-8 h-8 rounded-full bg-light-success-container text-light-on-success-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-base" aria-hidden="true">payments</span>
+              </span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-display text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">Rp 745.000</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">17 transaksi tunai untuk rekonsiliasi</p>
+            </div>
+          </article>
+        `;
+      }
+    }
+
+    function setPeriod(period) {
+      if (currentRole !== 'owner') return;
+      currentPeriod = period;
+      const btnToday = document.getElementById('period-btn-today');
+      const btnWeek = document.getElementById('period-btn-week');
+
+      if (period === 'today') {
+        btnToday.className = 'emil-press px-gutter-md py-1.5 rounded-full bg-light-secondary-container text-light-primary font-label text-label-md min-h-9';
+        btnWeek.className = 'emil-press px-gutter-md py-1.5 rounded-full text-light-on-surface-variant font-label text-label-md min-h-9';
+      } else {
+        btnWeek.className = 'emil-press px-gutter-md py-1.5 rounded-full bg-light-secondary-container text-light-primary font-label text-label-md min-h-9';
+        btnToday.className = 'emil-press px-gutter-md py-1.5 rounded-full text-light-on-surface-variant font-label text-label-md min-h-9';
+      }
+
+      renderKPIs();
+      renderPeriodDetails();
+    }
+
+    function setChartMetric(metric) {
+      if (currentRole !== 'owner') return;
+      currentMetric = metric;
+      const btnRev = document.getElementById('metric-btn-revenue');
+      const btnOrd = document.getElementById('metric-btn-orders');
+      if (metric === 'revenue') {
+        btnRev.className = 'emil-press px-gutter-md py-1 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm min-h-8';
+        btnOrd.className = 'emil-press px-gutter-md py-1 rounded-full text-light-on-surface-variant font-label text-label-sm min-h-8';
+      } else {
+        btnOrd.className = 'emil-press px-gutter-md py-1 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm min-h-8';
+        btnRev.className = 'emil-press px-gutter-md py-1 rounded-full text-light-on-surface-variant font-label text-label-sm min-h-8';
+      }
+      renderWeeklyChart();
+    }
+
+    function selectDay(dayId) {
+      selectedDayId = dayId;
+      renderWeeklyChart();
+    }
+
+    function renderWeeklyChart() {
+      const container = document.getElementById('weekly-chart');
+      const metric = currentRole === 'staff' ? 'orders' : currentMetric;
+      const maxVal = Math.max(...WEEKLY_DAYS.map(d => metric === 'revenue' ? d.revenue : d.orders));
+
+      container.innerHTML = WEEKLY_DAYS.map(day => {
+        const val = metric === 'revenue' ? day.revenue : day.orders;
+        const heightPct = Math.max(22, Math.round((val / maxVal) * 100));
+        const isSelected = day.id === selectedDayId;
+        const topLabel = metric === 'revenue'
+          ? (day.revenue / 1000000).toFixed(1).replace('.', ',') + ' jt'
+          : day.orders + ' ord';
+
+        const barColor = isSelected
+          ? 'bg-light-primary'
+          : (day.isToday ? 'bg-light-primary/70' : 'bg-light-primary-container');
+
+        const dayTextColor = isSelected ? 'text-light-primary font-label' : 'text-light-on-surface-variant font-body';
+        const ariaDesc = currentRole === 'owner'
+          ? `${day.full}: ${formatRp(day.revenue)}, ${day.orders} pesanan`
+          : `${day.full}: ${day.orders} pesanan`;
+
+        return `
+          <button
+            type="button"
+            onclick="selectDay('${day.id}')"
+            role="listitem"
+            class="emil-press flex flex-col items-center justify-end gap-gutter-xs min-h-48 group focus:outline-none"
+            aria-label="${ariaDesc}"
+          >
+            <span class="font-label text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">${topLabel}</span>
+            <div class="w-full max-w-12 h-36 flex items-end justify-center">
+              <div class="w-full rounded-t-lg ${barColor} transition-colors" style="height: ${heightPct}%;"></div>
+            </div>
+            <span class="${dayTextColor} text-label-sm tabular-nums" data-design-text-token="label-sm">${day.isToday ? 'Hari Ini' : day.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      const activeDay = WEEKLY_DAYS.find(d => d.id === selectedDayId) || WEEKLY_DAYS[6];
+      const revEl = document.getElementById('selected-day-revenue');
+      document.getElementById('selected-day-label').textContent = activeDay.full;
+      if (currentRole === 'owner') {
+        revEl.hidden = false;
+        revEl.textContent = 'Omzet: ' + formatRp(activeDay.revenue);
+      } else {
+        revEl.hidden = true;
+      }
+      document.getElementById('selected-day-orders').textContent = activeDay.orders + ' pesanan';
+      document.getElementById('selected-day-peak').textContent = 'Jam ramai: ' + activeDay.peak;
+    }
+
+    function renderPeriodDetails() {
+      const data = PERIOD_DATA[currentRole === 'staff' ? 'today' : currentPeriod];
+      const isOwner = currentRole === 'owner';
+
+      document.getElementById('payment-period-label').textContent = isOwner ? 'Periode: ' + data.label : 'Periode: Shift Hari Ini';
+      document.getElementById('payment-total').textContent = isOwner ? data.total : '64 transaksi';
+      document.getElementById('top-menu-period-label').textContent = 'Urutan berdasarkan porsi terjual · ' + data.label;
+      document.getElementById('peak-period-label').textContent = 'Aktivitas pesanan per sesi waktu · ' + data.label;
+
+      document.getElementById('payment-breakdown').innerHTML = data.payments.map(p => `
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">${p.name}</span>
+            <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">${isOwner ? formatRp(p.amount) : p.count}</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+            <div class="h-full rounded-full ${p.barClass}" style="width: ${p.pct}%;"></div>
+          </div>
+          <div class="flex items-center justify-between font-body text-body-sm text-light-on-surface-variant tabular-nums">
+            <span data-design-text-token="body-sm">${isOwner ? p.count : 'Porsi transaksi'}</span>
+            <span data-design-text-token="body-sm">${p.pct}%</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('top-menu-list').innerHTML = data.topMenus.map((item, idx) => `
+        <div class="py-gutter-sm first:pt-0 last:pb-0 flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <span class="w-6 font-label text-label-md text-light-on-surface-variant tabular-nums shrink-0" data-design-text-token="label-md">${idx + 1}.</span>
+            <img src="${item.img}" alt="${item.name}" class="w-12 h-12 rounded-lg object-cover shrink-0 bg-light-surface-container">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">${item.name}</span>
+              <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">${isOwner ? `${item.sold} · ${item.share} kontribusi` : `${item.sold} hari ini`}</span>
+            </div>
+          </div>
+          ${isOwner
+            ? `<span class="font-label text-label-lg text-light-on-surface tabular-nums shrink-0" data-design-text-token="label-lg">${formatRp(item.revenue)}</span>`
+            : `<span class="px-gutter-sm py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm shrink-0" data-design-text-token="label-sm">Stok aman</span>`
+          }
+        </div>
+      `).join('');
+
+      document.getElementById('peak-hours-list').innerHTML = data.peaks.map(pk => `
+        <div class="rounded-lg bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">${pk.window}</span>
+              ${pk.badge ? `<span class="px-gutter-sm py-0.5 rounded-full bg-light-secondary-container text-light-primary font-label text-label-sm" data-design-text-token="label-sm">${pk.badge}</span>` : ''}
+            </div>
+            <span class="font-label text-label-md text-light-on-surface tabular-nums" data-design-text-token="label-md">${isOwner ? pk.revenue : pk.orders}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+            <div class="h-full rounded-full ${pk.badge ? 'bg-light-primary' : 'bg-light-primary-container'}" style="width: ${pk.pct}%;"></div>
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">${isOwner ? pk.orders : 'Sesi operasional aktif'}</span>
+        </div>
+      `).join('');
+    }
+
+    function openSheet(id) {
+      const sheet = document.getElementById(id);
+      if (!sheet) return;
+      clearTimeout(sheetTimers[id]);
+      sheet.hidden = false;
+      requestAnimationFrame(() => {
+        sheet.setAttribute('data-open', 'true');
+      });
+    }
+
+    function closeSheet(id) {
+      const sheet = document.getElementById(id);
+      if (!sheet) return;
+      sheet.setAttribute('data-open', 'false');
+      clearTimeout(sheetTimers[id]);
+      sheetTimers[id] = setTimeout(() => {
+        sheet.hidden = true;
+      }, 220);
+    }
+
+    function toggleProfileMenu() {
+      const menu = document.getElementById('profile-menu');
+      const btn = document.getElementById('profile-menu-btn');
+      const chevron = document.getElementById('profile-menu-chevron');
+      if (!menu || !btn) return;
+      const isHidden = menu.hidden;
+      menu.hidden = !isHidden;
+      btn.setAttribute('aria-expanded', String(isHidden));
+      if (chevron) chevron.style.transform = isHidden ? 'rotate(180deg)' : '';
+    }
+
+    function closeProfileMenu() {
+      const menu = document.getElementById('profile-menu');
+      const btn = document.getElementById('profile-menu-btn');
+      const chevron = document.getElementById('profile-menu-chevron');
+      if (!menu || !btn) return;
+      menu.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (chevron) chevron.style.transform = '';
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('profile-menu');
+      const btn = document.getElementById('profile-menu-btn');
+      if (!menu || menu.hidden || !btn) return;
+      if (!menu.contains(e.target) && !btn.contains(e.target)) {
+        closeProfileMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeProfileMenu();
+      }
+    });
+
+    setRole('staff');
+  </script>
+</body>
+</html>

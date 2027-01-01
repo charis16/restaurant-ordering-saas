@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Pesanan — Table 03</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .emil-press {
+      transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
+      will-change: transform;
+    }
+    .emil-press:active {
+      transform: scale(0.97);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .emil-press:hover {
+        opacity: 0.92;
+      }
+    }
+
+    .emil-sheet-backdrop {
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out);
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-backdrop {
+      opacity: 1;
+    }
+
+    .emil-sheet-panel {
+      transform: translateY(100%);
+      transition: transform 280ms var(--ease-drawer);
+      will-change: transform;
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-panel {
+      transform: translateY(0);
+    }
+    .emil-sheet[data-open="false"] .emil-sheet-panel {
+      transition-duration: 200ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .emil-press,
+      .emil-sheet-backdrop,
+      .emil-sheet-panel {
+        transition: opacity 150ms ease !important;
+      }
+      .emil-press:active {
+        transform: none;
+      }
+      .emil-sheet-panel {
+        transform: none !important;
+        opacity: 0;
+      }
+      .emil-sheet[data-open="true"] .emil-sheet-panel {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen max-w-md mx-auto bg-light-surface flex flex-col relative pb-28">
+
+    <!-- Sticky Translucent iOS Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/85 backdrop-blur-md border-b border-light-outline-variant/30 px-page-margin py-gutter-sm">
+      <div class="flex items-center justify-between min-h-10">
+        <a
+          href="../table-ordering/TableOrdering.html"
+          class="inline-flex items-center gap-gutter-xs text-light-primary font-body text-body-lg transition-opacity duration-state-change ease-state-change active:opacity-60"
+        >
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">chevron_left</span>
+          <span data-design-text-token="body-lg">Menu</span>
+        </a>
+        <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Pesanan</span>
+        <button
+          type="button"
+          onclick="refreshStatus()"
+          aria-label="Muat ulang status pesanan"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-full text-light-primary transition-opacity duration-state-change ease-state-change active:opacity-60"
+        >
+          <span id="refresh-icon" class="material-symbols-outlined text-xl transition-transform duration-surface-enter ease-surface-enter">refresh</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 flex flex-col gap-section px-page-margin pt-gutter-md">
+
+      <!-- iOS Large Title Header -->
+      <section aria-label="Informasi Pesanan" class="flex flex-col gap-gutter-xs">
+        <h1
+          data-component-id="typography-display"
+          data-component-type="typography"
+          data-component-variant="display"
+          data-design-text-token="display-lg-mobile"
+          class="font-display text-display-lg-mobile text-light-on-surface text-balance"
+        >Pesanan</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          Table 03 · Restaurant Ordering
+        </p>
+      </section>
+
+      <!-- Status Pesanan Card (iOS Inset Grouped Surface) -->
+      <section aria-labelledby="status-heading">
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="rounded-md bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md"
+        >
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="w-10 h-10 rounded-full bg-light-tertiary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-light-on-tertiary-container text-xl" aria-hidden="true">schedule</span>
+            </div>
+            <span
+              id="status-badge"
+              class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm"
+              data-design-text-token="label-sm"
+            >Menunggu konfirmasi</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 id="status-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+              Status pesanan
+            </h2>
+            <p id="status-desc" class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Menunggu konfirmasi dari restoran.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Restoran Section (iOS Inset Grouped List) -->
+      <section aria-labelledby="restoran-heading" class="flex flex-col gap-gutter-sm">
+        <h2
+          id="restoran-heading"
+          data-component-id="typography-label"
+          data-component-type="typography"
+          data-component-variant="label"
+          data-design-text-token="label-md"
+          class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wide px-gutter-xs"
+        >Restoran</h2>
+
+        <ul
+          data-component-id="list-with-trailing-action"
+          data-component-type="list"
+          data-component-variant="with-trailing-action"
+          class="rounded-md bg-light-surface-container-lowest divide-y divide-light-outline-variant/40 overflow-hidden"
+        >
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md min-h-14">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <div class="w-9 h-9 rounded-full bg-light-surface-container-low flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-light-primary text-lg" aria-hidden="true">storefront</span>
+              </div>
+              <div class="flex flex-col min-w-0">
+                <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Warung Nusantara</span>
+                <span id="outlet-status-text" class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Menunggu konfirmasi</span>
+              </div>
+            </div>
+            <button
+              id="cancel-btn"
+              type="button"
+              onclick="openSheet('cancel-sheet')"
+              class="inline-flex items-center justify-center min-h-9 px-gutter-md py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm shrink-0 emil-press"
+            >
+              <span data-design-text-token="label-sm">Batalkan</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Total Section (iOS Inset Grouped List) -->
+      <section aria-label="Ringkasan Total">
+        <ul class="rounded-md bg-light-surface-container-lowest overflow-hidden">
+          <li class="px-gutter-lg py-gutter-md flex items-center justify-between min-h-11">
+            <span class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Total</span>
+            <span class="font-headline text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">Rp 25.000</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Secondary/Primary Action: Pesan Lagi -->
+      <section aria-label="Aksi Pesanan" class="pt-gutter-xs">
+        <a
+          href="../table-ordering/TableOrdering.html"
+          data-component-id="button-with-icon"
+          data-component-type="button"
+          data-component-variant="with-icon"
+          class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-secondary-container text-light-primary font-label text-label-lg emil-press"
+        >
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">restaurant</span>
+          <span data-design-text-token="label-lg">Pesan lagi</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- iOS Bottom Sheet: Konfirmasi Pembatalan -->
+    <div id="cancel-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end justify-center max-w-md mx-auto">
+      <div onclick="closeSheet('cancel-sheet')" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+      <div class="emil-sheet-panel relative z-10 w-full rounded-t-xl bg-light-surface px-page-margin pt-gutter-sm pb-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+        <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto"></div>
+        <div class="flex flex-col gap-gutter-xs text-center pt-gutter-xs">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Batalkan Pesanan?</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Pesanan Anda di Warung Nusantara akan dibatalkan dan tidak diproses oleh dapur.
+          </p>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <button
+            type="button"
+            onclick="confirmCancel()"
+            class="w-full inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-error text-light-on-error font-label text-label-lg emil-press"
+          >
+            <span data-design-text-token="label-lg">Batalkan Pesanan</span>
+          </button>
+          <button
+            type="button"
+            onclick="closeSheet('cancel-sheet')"
+            class="w-full inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-primary font-label text-label-lg emil-press"
+          >
+            <span data-design-text-token="label-lg">Kembali</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const sheetTimers = {};
+
+    function openSheet(id) {
+      const el = document.getElementById(id);
+      clearTimeout(sheetTimers[id]);
+      el.hidden = false;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.setAttribute('data-open', 'true');
+        });
+      });
+    }
+
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      el.setAttribute('data-open', 'false');
+      clearTimeout(sheetTimers[id]);
+      sheetTimers[id] = setTimeout(() => {
+        el.hidden = true;
+      }, 210);
+    }
+
+    function refreshStatus() {
+      const icon = document.getElementById('refresh-icon');
+      icon.style.transition = 'transform 220ms var(--ease-out)';
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => {
+        icon.style.transition = 'none';
+        icon.style.transform = 'rotate(0deg)';
+      }, 240);
+    }
+
+    function confirmCancel() {
+      document.getElementById('status-badge').textContent = 'Dibatalkan';
+      document.getElementById('status-badge').className = 'inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm';
+      document.getElementById('status-desc').textContent = 'Pesanan dari Warung Nusantara telah dibatalkan.';
+      document.getElementById('outlet-status-text').textContent = 'Dibatalkan';
+      document.getElementById('cancel-btn').hidden = true;
+      closeSheet('cancel-sheet');
+    }
+  </script>
+</body>
+</html>

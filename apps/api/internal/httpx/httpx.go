@@ -101,10 +101,12 @@ func Status(code apperr.Code) int {
 		return http.StatusForbidden
 	case apperr.CodeNotFound:
 		return http.StatusNotFound
-	case apperr.CodeConflict:
+	case apperr.CodeConflict, apperr.CodeDestinationTableOccupied:
 		return http.StatusConflict
 	case apperr.CodeRateLimited:
 		return http.StatusTooManyRequests
+	case apperr.CodeUnavailable:
+		return http.StatusServiceUnavailable
 	default:
 		return http.StatusInternalServerError
 	}
@@ -161,4 +163,21 @@ func Pagination(r *http.Request) (limit, offset int32, err error) {
 	}
 
 	return int32(pageLimit), int32((page - 1) * pageLimit), nil
+}
+
+// SearchLimit parses the ?limit= of a search endpoint. It returns 0 when the
+// parameter is absent, which a search service reads as "use the default"; the
+// upper bound is applied there too (textsearch.ClampLimit), so a search limit is
+// capped in exactly one place. Unlike Pagination there is no page or offset: a
+// search returns one ranked best-N page.
+func SearchLimit(r *http.Request) (int, error) {
+	raw := r.URL.Query().Get("limit")
+	if raw == "" {
+		return 0, nil
+	}
+	parsed, err := strconv.Atoi(raw)
+	if err != nil || parsed < 1 {
+		return 0, apperr.Validation("Request tidak valid", apperr.Detail{Field: "limit", Issue: "harus bilangan bulat positif"})
+	}
+	return parsed, nil
 }

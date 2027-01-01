@@ -14,7 +14,7 @@ import (
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (name, email, password_hash, is_platform_admin)
 VALUES ($1, $2, $3, $4)
-RETURNING id, name, email, password_hash, status, is_platform_admin, created_at, updated_at
+RETURNING id, name, email, password_hash, status, is_platform_admin, created_at, updated_at, avatar_key
 `
 
 type CreateUserParams struct {
@@ -41,12 +41,13 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.IsPlatformAdmin,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.AvatarKey,
 	)
 	return i, err
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, name, email, password_hash, status, is_platform_admin, created_at, updated_at FROM users WHERE email = $1
+SELECT id, name, email, password_hash, status, is_platform_admin, created_at, updated_at, avatar_key FROM users WHERE email = $1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -61,12 +62,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.IsPlatformAdmin,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.AvatarKey,
 	)
 	return i, err
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, name, email, password_hash, status, is_platform_admin, created_at, updated_at FROM users WHERE id = $1
+SELECT id, name, email, password_hash, status, is_platform_admin, created_at, updated_at, avatar_key FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (User, error) {
@@ -81,6 +83,94 @@ func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (User, error)
 		&i.IsPlatformAdmin,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.AvatarKey,
+	)
+	return i, err
+}
+
+const updateUserAvatar = `-- name: UpdateUserAvatar :one
+UPDATE users
+SET avatar_key = $2, updated_at = now()
+WHERE id = $1
+RETURNING id, name, email, password_hash, status, is_platform_admin, created_at, updated_at, avatar_key
+`
+
+type UpdateUserAvatarParams struct {
+	ID        pgtype.UUID `json:"id"`
+	AvatarKey pgtype.Text `json:"avatar_key"`
+}
+
+func (q *Queries) UpdateUserAvatar(ctx context.Context, arg UpdateUserAvatarParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUserAvatar, arg.ID, arg.AvatarKey)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.PasswordHash,
+		&i.Status,
+		&i.IsPlatformAdmin,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.AvatarKey,
+	)
+	return i, err
+}
+
+const updateUserPassword = `-- name: UpdateUserPassword :one
+UPDATE users
+SET password_hash = $2, updated_at = now()
+WHERE id = $1
+RETURNING id, name, email, password_hash, status, is_platform_admin, created_at, updated_at, avatar_key
+`
+
+type UpdateUserPasswordParams struct {
+	ID           pgtype.UUID `json:"id"`
+	PasswordHash string      `json:"password_hash"`
+}
+
+func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUserPassword, arg.ID, arg.PasswordHash)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.PasswordHash,
+		&i.Status,
+		&i.IsPlatformAdmin,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.AvatarKey,
+	)
+	return i, err
+}
+
+const updateUserStatus = `-- name: UpdateUserStatus :one
+UPDATE users
+SET status = $2, updated_at = now()
+WHERE id = $1
+RETURNING id, name, email, password_hash, status, is_platform_admin, created_at, updated_at, avatar_key
+`
+
+type UpdateUserStatusParams struct {
+	ID     pgtype.UUID `json:"id"`
+	Status UserStatus  `json:"status"`
+}
+
+func (q *Queries) UpdateUserStatus(ctx context.Context, arg UpdateUserStatusParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUserStatus, arg.ID, arg.Status)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Email,
+		&i.PasswordHash,
+		&i.Status,
+		&i.IsPlatformAdmin,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.AvatarKey,
 	)
 	return i, err
 }

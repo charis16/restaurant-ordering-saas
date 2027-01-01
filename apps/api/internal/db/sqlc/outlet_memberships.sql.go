@@ -74,6 +74,57 @@ func (q *Queries) GetOutletMembership(ctx context.Context, arg GetOutletMembersh
 	return i, err
 }
 
+const listOutletGrantsForUser = `-- name: ListOutletGrantsForUser :many
+SELECT
+    om.outlet_id,
+    om.created_at,
+    o.name AS outlet_name,
+    o.slug AS outlet_slug,
+    o.tenant_id,
+    t.name AS tenant_name
+FROM outlet_memberships om
+JOIN outlets o ON o.id = om.outlet_id
+JOIN tenants t ON t.id = o.tenant_id
+WHERE om.user_id = $1
+ORDER BY t.name, o.name, om.outlet_id
+`
+
+type ListOutletGrantsForUserRow struct {
+	OutletID   pgtype.UUID        `json:"outlet_id"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
+	OutletName string             `json:"outlet_name"`
+	OutletSlug string             `json:"outlet_slug"`
+	TenantID   pgtype.UUID        `json:"tenant_id"`
+	TenantName string             `json:"tenant_name"`
+}
+
+func (q *Queries) ListOutletGrantsForUser(ctx context.Context, userID pgtype.UUID) ([]ListOutletGrantsForUserRow, error) {
+	rows, err := q.db.Query(ctx, listOutletGrantsForUser, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListOutletGrantsForUserRow
+	for rows.Next() {
+		var i ListOutletGrantsForUserRow
+		if err := rows.Scan(
+			&i.OutletID,
+			&i.CreatedAt,
+			&i.OutletName,
+			&i.OutletSlug,
+			&i.TenantID,
+			&i.TenantName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listOutletMembers = `-- name: ListOutletMembers :many
 SELECT
     om.id,

@@ -16,10 +16,10 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <Card>
+    <Card className="w-full shadow-sm ring-0 [--card-spacing:--spacing(6)]">
       <CardHeader>
-        <CardTitle className="text-lg">Masuk ke dashboard</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-headline-lg">Masuk ke dashboard</CardTitle>
+        <CardDescription className="text-body-md">
           Gunakan akun merchant Anda untuk melanjutkan.
         </CardDescription>
       </CardHeader>

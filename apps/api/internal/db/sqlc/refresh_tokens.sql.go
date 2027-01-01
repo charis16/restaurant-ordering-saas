@@ -90,6 +90,25 @@ func (q *Queries) RevokeAllUserRefreshTokens(ctx context.Context, userID pgtype.
 	return result.RowsAffected(), nil
 }
 
+const revokeOtherUserRefreshTokens = `-- name: RevokeOtherUserRefreshTokens :execrows
+UPDATE refresh_tokens
+SET revoked_at = now()
+WHERE user_id = $1 AND id <> $2 AND revoked_at IS NULL
+`
+
+type RevokeOtherUserRefreshTokensParams struct {
+	UserID pgtype.UUID `json:"user_id"`
+	ID     pgtype.UUID `json:"id"`
+}
+
+func (q *Queries) RevokeOtherUserRefreshTokens(ctx context.Context, arg RevokeOtherUserRefreshTokensParams) (int64, error) {
+	result, err := q.db.Exec(ctx, revokeOtherUserRefreshTokens, arg.UserID, arg.ID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const revokeRefreshToken = `-- name: RevokeRefreshToken :exec
 UPDATE refresh_tokens
 SET revoked_at = now(), replaced_by_id = $2

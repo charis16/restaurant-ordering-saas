@@ -46,6 +46,89 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* -------------------------------------------------------------------------
+   * "Warung Nusantara iOS" (Google Stitch) design system.
+   *
+   * Only the tokens the shadcn palette has no equivalent for live here; every
+   * other color of the system is a remap of an existing semantic token, scoped
+   * to the `.ios-surface` scope below.
+   * ----------------------------------------------------------------------- */
+  --color-primary-container: #d8e2ff;
+  --color-on-primary-container: #001a41;
+  --color-tertiary-container: #ffdbcc;
+  --color-on-tertiary-container: #351000;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #410002;
+  --color-secondary-container: #edf0ff;
+  --color-on-secondary-container: #001a41;
+  --color-success: #1b7f3a;
+  --color-on-success: #ffffff;
+  --color-success-container: #dcf5e3;
+  --color-on-success-container: #0a3619;
+  --color-warning: #9a6700;
+  --color-warning-container: #fff3c4;
+  --color-on-warning-container: #3b2600;
+  --color-surface-container-low: #f9f9fb;
+  --color-scrim: #000000;
+
+  /* Spacing rhythm: 4/8/12/16/24 micro-steps, 28 between sections, 16 page margin. */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 28px;
+  --spacing-page-margin: 16px;
+
+  /* Type scale (Inter): size / line-height / weight / tracking. */
+  --text-display-lg: 34px;
+  --text-display-lg--line-height: 41px;
+  --text-display-lg--letter-spacing: -0.4px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 30px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.4px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 22px;
+  --text-headline-lg--line-height: 28px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-md: 17px;
+  --text-headline-md--line-height: 22px;
+  --text-headline-md--letter-spacing: -0.2px;
+  --text-headline-md--font-weight: 600;
+  --text-title-md: 15px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: -0.1px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 22px;
+  --text-body-lg--letter-spacing: -0.2px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 15px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: -0.1px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: -0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.1px;
+  --text-label-sm--font-weight: 500;
+
+  /* Calm, functional motion — press states and surface transitions. */
+  --ease-state-change: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ease-surface-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-surface-exit: cubic-bezier(0.4, 0, 1, 1);
 }
 
 :root {
@@ -127,4 +210,101 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind v4 preflight leaves buttons at `cursor: default`; restore the
+   * pointer affordance and give every enabled button a consistent, subtle
+   * hover feedback so all interactive controls read as clickable. The
+   * design-system `Button` variants layer their own hover on top of this. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:not(:disabled):hover,
+  [role="button"]:not([aria-disabled="true"]):hover {
+    opacity: 0.9;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * "Warung Nusantara iOS" (Google Stitch) surface, as implemented by the Stitch
+ * screens under `screens/`. Shared by the guest QR ordering flow and the
+ * merchant dashboard.
+ *
+ * It is a scope rather than a second theme: the theme above is declared with
+ * `@theme inline`, so every utility (bg-background, bg-card, bg-primary,
+ * text-muted-foreground, border, rounded-md, font-sans …) resolves against
+ * these variables. Remapping them here restyles one surface — including the
+ * shadcn primitives it reuses — without touching pages outside it.
+ * ------------------------------------------------------------------------- */
+.ios-surface {
+  /* #F2F2F7 iOS grouped canvas with crisp white inset cards. */
+  --background: #f2f2f7;
+  --foreground: #1c1c1e;
+  --card: #ffffff;
+  --card-foreground: #1c1c1e;
+  --popover: #ffffff;
+  --popover-foreground: #1c1c1e;
+  /* Restrained iOS blue, used sparingly for primary actions and links. */
+  --primary: #0058bc;
+  --primary-foreground: #ffffff;
+  --secondary: #edf0ff;
+  --secondary-foreground: #0058bc;
+  /* Grouped-list grey; also the pressed/filled state of icon buttons. */
+  --muted: #e5e5ea;
+  --muted-foreground: #636366;
+  --accent: #e5e5ea;
+  --accent-foreground: #1c1c1e;
+  --destructive: #ba1a1a;
+  /* Hairline separators, never an outer stroke. */
+  --border: #c6c6c8;
+  --input: #c6c6c8;
+  --ring: #0058bc;
+  /* One radius drives the iOS scale: 10 / 13 / 16 / 22px for sm / md / lg / xl. */
+  --radius: 1rem;
+  /* SF Pro's closest web stand-in. */
+  --font-sans: var(--font-inter);
+}
+
+/* Railed chip rows scroll by touch or trackpad; the platform scrollbar would
+ * otherwise draw a grey rail under the pills on desktop. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Round iOS checkbox: the native control keeps the platform's square chrome and
+ * ignores `border-radius`, so it is reset here, painted as a circle, and given
+ * the white tick on `:checked`. One rule covers every checkbox in the surface. */
+.ios-surface input[type="checkbox"] {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border: 1px solid var(--input);
+  border-radius: 9999px;
+  background-color: var(--card);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.ios-surface input[type="checkbox"]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.75 8.4 6.6 11.25 12.25 5.6'/%3E%3C/svg%3E");
+}
+
+.ios-surface input[type="checkbox"]:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--ring) 35%, transparent);
+  outline-offset: 2px;
+}
+
+.ios-surface input[type="checkbox"]:disabled {
+  opacity: 0.5;
 }

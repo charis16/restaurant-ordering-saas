@@ -27,3 +27,17 @@ ORDER BY u.name, om.user_id;
 -- name: DeleteOutletMembership :execrows
 DELETE FROM outlet_memberships
 WHERE outlet_id = $1 AND user_id = $2;
+
+-- name: ListOutletGrantsForUser :many
+SELECT
+    om.outlet_id,
+    om.created_at,
+    o.name AS outlet_name,
+    o.slug AS outlet_slug,
+    o.tenant_id,
+    t.name AS tenant_name
+FROM outlet_memberships om
+JOIN outlets o ON o.id = om.outlet_id
+JOIN tenants t ON t.id = o.tenant_id
+WHERE om.user_id = $1
+ORDER BY t.name, o.name, om.outlet_id;

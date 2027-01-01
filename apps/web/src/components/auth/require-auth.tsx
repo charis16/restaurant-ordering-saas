@@ -13,12 +13,24 @@ import { useSession } from "./session-provider";
  * request, which is the real security boundary.
  */
 export function RequireAuth({ children }: { children: React.ReactNode }) {
-  const { status } = useSession();
+  const { status, user, memberships } = useSession();
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "anonymous") router.replace("/login");
-  }, [status, router]);
+    if (status === "anonymous") {
+      router.replace("/login");
+      return;
+    }
+    // A Platform Admin holds no tenant membership: send it to the platform
+    // dashboard instead of an empty merchant one (SECURITY.md §3).
+    if (
+      status === "authenticated" &&
+      user?.isPlatformAdmin &&
+      memberships.length === 0
+    ) {
+      router.replace("/platform");
+    }
+  }, [status, user, memberships, router]);
 
   if (status === "authenticated") return <>{children}</>;
 

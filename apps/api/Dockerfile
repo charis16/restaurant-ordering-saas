@@ -12,6 +12,10 @@ RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/server 
 FROM alpine:3.20 AS api
 RUN adduser -D -u 10001 app
 
+# Local menu image storage (ADR-014). Owned by the runtime user so the
+# uploads_data volume is writable when it is initialized from this directory.
+RUN mkdir -p /data/uploads && chown -R app:app /data
+
 COPY --from=build /out/server /usr/local/bin/server
 
 USER app

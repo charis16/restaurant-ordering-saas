@@ -43,8 +43,14 @@ type SessionContextValue = {
   /** Active tenants the user may switch between. */
   memberships: Membership[];
   setActiveTenantId: (tenantId: string) => void;
+  /**
+   * Replaces the cached profile after the user edits their own account (photo
+   * change). The active tenant is left alone — memberships did not change.
+   */
+  setUser: (user: Profile) => void;
   can: (permission: Permission) => boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /** Authenticates and returns the resolved profile so the caller can route. */
+  login: (email: string, password: string) => Promise<Profile>;
   logout: () => Promise<void>;
 };
 
@@ -132,10 +138,17 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     );
   }, []);
 
+  const setUser = useCallback((user: Profile) => {
+    setState((previous) =>
+      previous.status === "authenticated" ? { ...previous, user } : previous,
+    );
+  }, []);
+
   const login = useCallback(
     async (email: string, password: string) => {
       const session = await loginWithPassword(email, password);
       applySession(session);
+      return session.user;
     },
     [applySession],
   );
@@ -169,12 +182,13 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       activeTenantId,
       memberships,
       setActiveTenantId,
+      setUser,
       can: (permission) =>
         membership?.permissions.includes(permission) ?? false,
       login,
       logout,
     };
-  }, [state, setActiveTenantId, login, logout]);
+  }, [state, setActiveTenantId, setUser, login, logout]);
 
   return <SessionContext value={value}>{children}</SessionContext>;
 }

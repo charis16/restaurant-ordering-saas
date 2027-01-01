@@ -118,6 +118,86 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, profile)
 }
 
+// changePasswordRequest is the body of a self-service password change.
+type changePasswordRequest struct {
+	CurrentPassword string `json:"currentPassword"`
+	NewPassword     string `json:"newPassword"`
+}
+
+// ChangePassword handles PUT /api/v1/auth/password. It requires the Authenticate
+// middleware. The refresh cookie presented identifies the session to keep alive;
+// every other session of the user is revoked.
+func (h *Handler) ChangePassword(w http.ResponseWriter, r *http.Request) {
+	principal, ok := PrincipalFromContext(r.Context())
+	if !ok {
+		httpx.Fail(w, r, apperr.Unauthorized("Autentikasi diperlukan"))
+		return
+	}
+
+	var req changePasswordRequest
+	if err := httpx.DecodeJSON(w, r, &req); err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+
+	current, _ := h.refreshCookie(r)
+	if err := h.service.ChangePassword(r.Context(), principal.UserID, current, ChangePasswordInput{
+		CurrentPassword: req.CurrentPassword,
+		NewPassword:     req.NewPassword,
+	}); err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+
+	httpx.NoContent(w)
+}
+
+// avatarRequest records the object key an avatar upload already produced.
+type avatarRequest struct {
+	ObjectKey string `json:"objectKey"`
+}
+
+// UpdateAvatar handles PUT /api/v1/auth/avatar. It records the object key the
+// presign flow issued, rejecting a key outside the caller's own namespace.
+func (h *Handler) UpdateAvatar(w http.ResponseWriter, r *http.Request) {
+	principal, ok := PrincipalFromContext(r.Context())
+	if !ok {
+		httpx.Fail(w, r, apperr.Unauthorized("Autentikasi diperlukan"))
+		return
+	}
+
+	var req avatarRequest
+	if err := httpx.DecodeJSON(w, r, &req); err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+
+	profile, err := h.service.SetAvatar(r.Context(), principal.UserID, req.ObjectKey)
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+
+	httpx.OK(w, profile)
+}
+
+// DeleteAvatar handles DELETE /api/v1/auth/avatar. It clears the caller's avatar.
+func (h *Handler) DeleteAvatar(w http.ResponseWriter, r *http.Request) {
+	principal, ok := PrincipalFromContext(r.Context())
+	if !ok {
+		httpx.Fail(w, r, apperr.Unauthorized("Autentikasi diperlukan"))
+		return
+	}
+
+	profile, err := h.service.ClearAvatar(r.Context(), principal.UserID)
+	if err != nil {
+		httpx.Fail(w, r, err)
+		return
+	}
+
+	httpx.OK(w, profile)
+}
+
 func newSessionResponse(session *Session) sessionResponse {
 	return sessionResponse{
 		AccessToken: session.AccessToken,

@@ -15,6 +15,12 @@ coverage/
 # Go
 /apps/api/tmp/
 
+# QA seeder output (contains the one-time QR link; never commit)
+/apps/api/.qa-seed/
+
+# locally uploaded menu images (served by the API in development)
+/apps/api/uploads/
+
 # env files (never commit real values; .env.example is tracked)
 .env
 .env.local

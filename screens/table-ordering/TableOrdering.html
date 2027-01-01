@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Table 03 — Warung Nusantara</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    :root {
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .emil-press {
+      transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out);
+      will-change: transform;
+    }
+    .emil-press:active {
+      transform: scale(0.97);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .emil-press:hover {
+        opacity: 0.92;
+      }
+    }
+
+    .emil-sheet-backdrop {
+      opacity: 0;
+      transition: opacity 200ms var(--ease-out);
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-backdrop {
+      opacity: 1;
+    }
+
+    .emil-sheet-panel {
+      transform: translateY(100%);
+      transition: transform 280ms var(--ease-drawer);
+      will-change: transform;
+    }
+    .emil-sheet[data-open="true"] .emil-sheet-panel {
+      transform: translateY(0);
+    }
+    .emil-sheet[data-open="false"] .emil-sheet-panel {
+      transition-duration: 200ms;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .emil-press,
+      .emil-sheet-backdrop,
+      .emil-sheet-panel {
+        transition: opacity 150ms ease !important;
+      }
+      .emil-press:active {
+        transform: none;
+      }
+      .emil-sheet-panel {
+        transform: none !important;
+        opacity: 0;
+      }
+      .emil-sheet[data-open="true"] .emil-sheet-panel {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-screen max-w-md mx-auto bg-light-surface flex flex-col relative pb-28">
+
+    <!-- Sticky Translucent iOS Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface/85 backdrop-blur-md border-b border-light-outline-variant/30 px-page-margin pt-gutter-md pb-gutter-sm">
+      <div class="flex items-center justify-between min-h-8">
+        <div class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-light-primary text-base" aria-hidden="true">restaurant</span>
+          <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Restaurant Ordering</span>
+        </div>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">
+          Dine-in
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 flex flex-col gap-section px-page-margin pt-gutter-md">
+
+      <!-- iOS Large Title Header -->
+      <section aria-label="Informasi Meja" class="flex flex-col gap-gutter-xs">
+        <h1
+          data-component-id="typography-display"
+          data-component-type="typography"
+          data-component-variant="display"
+          data-design-text-token="display-lg-mobile"
+          class="font-display text-display-lg-mobile text-light-on-surface text-balance"
+        >Table 03</h1>
+        <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          Warung Nusantara
+        </p>
+      </section>
+
+      <!-- iOS Inset Grouped Selectors (Outlet & Category) -->
+      <section aria-label="Pilihan Outlet dan Kategori">
+        <ul
+          data-component-id="list-interactive"
+          data-component-type="list"
+          data-component-variant="interactive"
+          class="rounded-md bg-light-surface-container-lowest divide-y divide-light-outline-variant/40 overflow-hidden"
+        >
+          <li>
+            <button
+              type="button"
+              onclick="openSheet('outlet-sheet')"
+              class="w-full px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 text-left transition-opacity duration-state-change ease-state-change active:opacity-70"
+            >
+              <span class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-light-primary text-xl" aria-hidden="true">storefront</span>
+                <span class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">Outlet</span>
+              </span>
+              <span class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+                <span id="selected-outlet" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Warung Nusantara</span>
+                <span class="material-symbols-outlined text-light-outline text-xl" aria-hidden="true">chevron_right</span>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              onclick="openSheet('category-sheet')"
+              class="w-full px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 text-left transition-opacity duration-state-change ease-state-change active:opacity-70"
+            >
+              <span class="flex items-center gap-gutter-md">
+                <span class="material-symbols-outlined text-light-primary text-xl" aria-hidden="true">menu_book</span>
+                <span class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">Kategori</span>
+              </span>
+              <span class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+                <span id="selected-category" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Makanan Utama</span>
+                <span class="material-symbols-outlined text-light-outline text-xl" aria-hidden="true">chevron_right</span>
+              </span>
+            </button>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Horizontal Recommendations Carousel -->
+      <section aria-labelledby="rekomendasi-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between">
+          <h2 id="rekomendasi-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">
+            Rekomendasi Warung Nusantara
+          </h2>
+        </div>
+
+        <div class="flex gap-gutter-md overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-page-margin px-page-margin pb-gutter-xs">
+          <!-- Recommendation Card 1 -->
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="w-44 shrink-0 snap-start rounded-md bg-light-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-md shadow-sm"
+          >
+            <div class="flex flex-col gap-gutter-sm">
+              <img
+                src="../../images/nasi_goreng_kampung.jpg"
+                alt="Nasi Goreng Kampung"
+                class="w-full h-28 object-cover rounded"
+              />
+              <header class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Nasi Goreng Kampung</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Rp 25.000</p>
+              </header>
+            </div>
+            <footer>
+              <button
+                type="button"
+                onclick="addToCart('Nasi Goreng Kampung', 25000)"
+                data-component-id="button-with-icon"
+                data-component-type="button"
+                data-component-variant="with-icon"
+                class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md emil-press"
+              >
+                <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">Tambah</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Recommendation Card 2 -->
+          <article
+            data-component-id="card-action"
+            data-component-type="card"
+            data-component-variant="action"
+            class="w-44 shrink-0 snap-start rounded-md bg-light-surface-container-lowest p-gutter-md flex flex-col justify-between gap-gutter-md shadow-sm"
+          >
+            <div class="flex flex-col gap-gutter-sm">
+              <img
+                src="../../images/ayam_bakar_taliwang.jpg"
+                alt="Ayam Bakar Taliwang"
+                class="w-full h-28 object-cover rounded"
+              />
+              <header class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface text-balance" data-design-text-token="title-md">Ayam Bakar Taliwang</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Rp 45.000</p>
+              </header>
+            </div>
+            <footer>
+              <button
+                type="button"
+                onclick="openSheet('options-sheet')"
+                data-component-id="button-with-icon"
+                data-component-type="button"
+                data-component-variant="with-icon"
+                class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md emil-press"
+              >
+                <span class="material-symbols-outlined text-base" aria-hidden="true">tune</span>
+                <span data-design-text-token="label-md">Pilih Opsi</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+
+      <!-- Main Menu Inset Grouped List -->
+      <section aria-labelledby="menu-utama-heading" class="flex flex-col gap-gutter-sm">
+        <h2
+          id="menu-utama-heading"
+          data-component-id="typography-label"
+          data-component-type="typography"
+          data-component-variant="label"
+          data-design-text-token="label-md"
+          class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wide px-gutter-xs"
+        >Makanan Utama</h2>
+
+        <ul
+          data-component-id="list-two-line"
+          data-component-type="list"
+          data-component-variant="two-line"
+          class="rounded-md bg-light-surface-container-lowest divide-y divide-light-outline-variant/40 overflow-hidden"
+        >
+          <!-- Menu Item 1: Nasi Goreng Kampung -->
+          <li class="p-gutter-lg flex items-start gap-gutter-md">
+            <img
+              src="../../images/nasi_goreng_kampung.jpg"
+              alt="Nasi Goreng Kampung"
+              class="w-20 h-20 object-cover rounded shrink-0"
+            />
+            <div class="flex-1 min-w-0 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Nasi Goreng Kampung</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Nasi goreng dengan telur, ayam, dan kerupuk.
+                </p>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">Rp 25.000</span>
+                <button
+                  type="button"
+                  onclick="addToCart('Nasi Goreng Kampung', 25000)"
+                  data-component-id="button-with-icon"
+                  data-component-type="button"
+                  data-component-variant="with-icon"
+                  class="inline-flex items-center justify-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md emil-press"
+                >
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Tambah</span>
+                </button>
+              </div>
+            </div>
+          </li>
+
+          <!-- Menu Item 2: Ayam Bakar Taliwang -->
+          <li class="p-gutter-lg flex items-start gap-gutter-md">
+            <img
+              src="../../images/ayam_bakar_taliwang.jpg"
+              alt="Ayam Bakar Taliwang"
+              class="w-20 h-20 object-cover rounded shrink-0"
+            />
+            <div class="flex-1 min-w-0 flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Ayam Bakar Taliwang</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">
+                  Ayam bakar bumbu Taliwang dengan lalapan.
+                </p>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-label text-label-lg text-light-on-surface tabular-nums" data-design-text-token="label-lg">Mulai Rp 45.000</span>
+                <button
+                  type="button"
+                  onclick="openSheet('options-sheet')"
+                  data-component-id="button-with-icon"
+                  data-component-type="button"
+                  data-component-variant="with-icon"
+                  class="inline-flex items-center justify-center gap-gutter-xs min-h-9 px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary font-label text-label-md emil-press"
+                >
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">tune</span>
+                  <span data-design-text-token="label-md">Pilih Opsi</span>
+                </button>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Floating Translucent Cart Dock -->
+    <div class="fixed bottom-0 inset-x-0 z-30 max-w-md mx-auto px-page-margin pb-gutter-lg pt-gutter-sm pointer-events-none">
+      <div class="pointer-events-auto rounded-lg bg-light-surface-container-lowest/90 backdrop-blur-md shadow-lg border border-light-outline-variant/30 px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md min-w-0">
+          <div class="w-10 h-10 rounded-full bg-light-surface-container-low flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-light-on-surface-variant text-xl" aria-hidden="true">shopping_bag</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span id="cart-count" class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">0 item di keranjang</span>
+            <span id="cart-total" class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Rp 0</span>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="openSheet('cart-sheet')"
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          class="inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-md shrink-0 emil-press"
+        >
+          <span data-design-text-token="label-md">Lihat Keranjang</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- iOS Bottom Sheet: Pilih Opsi (Ayam Bakar Taliwang) -->
+    <div id="options-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end justify-center max-w-md mx-auto">
+      <div onclick="closeSheet('options-sheet')" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+      <div class="emil-sheet-panel relative z-10 w-full rounded-t-xl bg-light-surface px-page-margin pt-gutter-sm pb-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+        <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Ayam Bakar Taliwang</h2>
+          <button
+            type="button"
+            onclick="closeSheet('options-sheet')"
+            aria-label="Tutup"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface-variant"
+          >
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-label text-label-md text-light-on-surface-variant uppercase tracking-wide" data-design-text-token="label-md">Level Pedas</span>
+          <ul class="rounded-md bg-light-surface-container-lowest divide-y divide-light-outline-variant/40 overflow-hidden">
+            <li>
+              <label class="px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 cursor-pointer">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Sedang (Standar)</span>
+                <input type="radio" name="spice" value="Sedang" checked class="text-light-primary focus:ring-light-primary border-light-outline-variant" />
+              </label>
+            </li>
+            <li>
+              <label class="px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 cursor-pointer">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Pedas</span>
+                <input type="radio" name="spice" value="Pedas" class="text-light-primary focus:ring-light-primary border-light-outline-variant" />
+              </label>
+            </li>
+            <li>
+              <label class="px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 cursor-pointer">
+                <span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Ekstra Pedas</span>
+                <input type="radio" name="spice" value="Ekstra Pedas" class="text-light-primary focus:ring-light-primary border-light-outline-variant" />
+              </label>
+            </li>
+          </ul>
+        </div>
+
+        <button
+          type="button"
+          onclick="addToCart('Ayam Bakar Taliwang', 45000); closeSheet('options-sheet');"
+          class="w-full inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg emil-press"
+        >
+          <span class="tabular-nums" data-design-text-token="label-lg">Tambah ke Keranjang — Rp 45.000</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- iOS Bottom Sheet: Outlet Selector -->
+    <div id="outlet-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end justify-center max-w-md mx-auto">
+      <div onclick="closeSheet('outlet-sheet')" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+      <div class="emil-sheet-panel relative z-10 w-full rounded-t-xl bg-light-surface px-page-margin pt-gutter-sm pb-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+        <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Pilih Outlet</h2>
+          <button type="button" onclick="closeSheet('outlet-sheet')" aria-label="Tutup" class="emil-press inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <ul class="rounded-md bg-light-surface-container-lowest divide-y divide-light-outline-variant/40 overflow-hidden">
+          <li>
+            <button type="button" onclick="selectOutlet('Warung Nusantara')" class="emil-press w-full px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 text-left">
+              <span class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">Warung Nusantara</span>
+              <span class="material-symbols-outlined text-light-primary text-xl">check</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="selectOutlet('Kopi & Kudapan')" class="emil-press w-full px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 text-left">
+              <span class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">Kopi &amp; Kudapan</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- iOS Bottom Sheet: Category Selector -->
+    <div id="category-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end justify-center max-w-md mx-auto">
+      <div onclick="closeSheet('category-sheet')" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+      <div class="emil-sheet-panel relative z-10 w-full rounded-t-xl bg-light-surface px-page-margin pt-gutter-sm pb-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+        <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Pilih Kategori</h2>
+          <button type="button" onclick="closeSheet('category-sheet')" aria-label="Tutup" class="emil-press inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <ul class="rounded-md bg-light-surface-container-lowest divide-y divide-light-outline-variant/40 overflow-hidden">
+          <li>
+            <button type="button" onclick="selectCategory('Makanan Utama')" class="emil-press w-full px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 text-left">
+              <span class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">Makanan Utama</span>
+              <span class="material-symbols-outlined text-light-primary text-xl">check</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="selectCategory('Minuman')" class="emil-press w-full px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 text-left">
+              <span class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">Minuman</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" onclick="selectCategory('Camilan')" class="emil-press w-full px-gutter-lg py-gutter-md flex items-center justify-between min-h-11 text-left">
+              <span class="font-body text-body-lg text-light-on-surface" data-design-text-token="body-lg">Camilan</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- iOS Bottom Sheet: Cart Summary -->
+    <div id="cart-sheet" hidden data-open="false" class="emil-sheet fixed inset-0 z-40 flex items-end justify-center max-w-md mx-auto">
+      <div onclick="closeSheet('cart-sheet')" class="emil-sheet-backdrop fixed inset-0 bg-light-scrim/40 backdrop-blur-xs"></div>
+      <div class="emil-sheet-panel relative z-10 w-full rounded-t-xl bg-light-surface px-page-margin pt-gutter-sm pb-gutter-xl flex flex-col gap-gutter-lg shadow-xl">
+        <div class="w-9 h-1 rounded-full bg-light-surface-container-high mx-auto"></div>
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Keranjang — Table 03</h2>
+          <button type="button" onclick="closeSheet('cart-sheet')" aria-label="Tutup" class="emil-press inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container text-light-on-surface-variant">
+            <span class="material-symbols-outlined text-lg">close</span>
+          </button>
+        </div>
+        <div id="cart-items-list" class="rounded-md bg-light-surface-container-lowest p-gutter-lg text-center">
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Belum ada item di keranjang.</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeSheet('cart-sheet')"
+          class="emil-press w-full inline-flex items-center justify-center min-h-11 px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary font-label text-label-lg"
+        >
+          <span data-design-text-token="label-lg">Tutup</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let cartItems = [];
+    const sheetTimers = {};
+
+    function formatRupiah(amount) {
+      return 'Rp ' + amount.toLocaleString('id-ID');
+    }
+
+    function addToCart(name, price) {
+      const existing = cartItems.find(item => item.name === name);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cartItems.push({ name, price, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const count = cartItems.reduce((sum, item) => sum + item.qty, 0);
+      const total = cartItems.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      document.getElementById('cart-count').textContent = count + ' item di keranjang';
+      document.getElementById('cart-total').textContent = formatRupiah(total);
+
+      const listEl = document.getElementById('cart-items-list');
+      if (cartItems.length === 0) {
+        listEl.innerHTML = '<p class="font-body text-body-md text-light-on-surface-variant">Belum ada item di keranjang.</p>';
+      } else {
+        listEl.className = 'rounded-md bg-light-surface-container-lowest divide-y divide-light-outline-variant/40 overflow-hidden';
+        listEl.innerHTML = cartItems.map(item => `
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between">
+            <span class="font-body text-body-md text-light-on-surface">${item.qty}x ${item.name}</span>
+            <span class="font-label text-label-md text-light-on-surface tabular-nums">${formatRupiah(item.price * item.qty)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      clearTimeout(sheetTimers[id]);
+      el.hidden = false;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.setAttribute('data-open', 'true');
+        });
+      });
+    }
+
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      clearTimeout(sheetTimers[id]);
+      el.setAttribute('data-open', 'false');
+      sheetTimers[id] = setTimeout(() => {
+        if (el.getAttribute('data-open') === 'false') {
+          el.hidden = true;
+        }
+      }, 210);
+    }
+
+    function selectOutlet(name) {
+      document.getElementById('selected-outlet').textContent = name;
+      closeSheet('outlet-sheet');
+    }
+
+    function selectCategory(name) {
+      document.getElementById('selected-category').textContent = name;
+      closeSheet('category-sheet');
+    }
+  </script>
+</body>
+</html>

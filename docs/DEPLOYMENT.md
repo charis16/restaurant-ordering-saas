@@ -39,9 +39,12 @@ Document exact variable names in `.env.example`, with placeholders only:
 - `R2_PUBLIC_BASE_URL` (if public delivery is configured)
 - `PAYMENT_PROVIDER`
 - Provider server credentials and webhook secret
+- `MIDTRANS_ENV` (`sandbox` | `production`) and `MIDTRANS_SERVER_KEY` / `MIDTRANS_SIGNATURE_SECRET` (ADR-047; server-only, never `NEXT_PUBLIC_*`)
 - `SENTRY_DSN` (optional)
 
 Do not commit `.env`.
+
+**Local loading:** the API reads only its own process environment — the binary has no `.env` loader (existing convention). For local development the project-root `.env` is consumed by Docker Compose variable substitution (see `.env.example`); running the API directly (for example `go run ./cmd/server`) requires the variables to be exported in the shell. Midtrans values are optional: an empty `MIDTRANS_SERVER_KEY` keeps online payments unavailable while the API still boots, and `MIDTRANS_ENV` must match the server key prefix (`SB-Mid-server-` for sandbox, `Mid-server-` for production) or startup fails.
 
 ## 4. Docker requirements
 

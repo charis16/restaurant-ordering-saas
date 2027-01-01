@@ -37,6 +37,7 @@ Monorepo untuk SaaS pemesanan restoran berbasis QR Code. Berisi aplikasi web Nex
 | `docs/TESTING.md` | Strategi test dan acceptance checklist |
 | `docs/DEPLOYMENT.md` | Environment, Docker, deployment, backup, monitoring |
 | `docs/TASKS.md` | Milestone dan backlog implementasi |
+| `docs/UNIFIED-MULTI-RESTAURANT-ORDERING.md` | Arsitektur unified multi-restaurant QR ordering (lokasi, menu gabungan, parent/sub-order) |
 | `docs/AI-INSTRUCTIONS.md` | Aturan wajib untuk AI coding assistant |
 
 ## Status keputusan

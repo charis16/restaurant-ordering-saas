@@ -21,8 +21,10 @@ export type ApiErrorCode =
   | "FORBIDDEN"
   | "NOT_FOUND"
   | "CONFLICT"
+  | "DESTINATION_TABLE_OCCUPIED"
   | "TENANT_CONTEXT_INVALID"
   | "RATE_LIMITED"
+  | "SERVICE_UNAVAILABLE"
   | "INTERNAL_ERROR"
   | "NETWORK_ERROR";
 
@@ -59,8 +61,10 @@ const KNOWN_ERROR_CODES: readonly ApiErrorCode[] = [
   "FORBIDDEN",
   "NOT_FOUND",
   "CONFLICT",
+  "DESTINATION_TABLE_OCCUPIED",
   "TENANT_CONTEXT_INVALID",
   "RATE_LIMITED",
+  "SERVICE_UNAVAILABLE",
   "INTERNAL_ERROR",
 ];
 
@@ -84,11 +88,16 @@ export function setApiAuthBridge(next: ApiAuthBridge | null): void {
 }
 
 type RequestOptions = {
-  method?: "GET" | "POST" | "PATCH" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   /** Overrides the tenant selected by the session provider. */
   tenantId?: string | null;
   signal?: AbortSignal;
+  /**
+   * Extra request headers. Guest cart calls use this to send the device's
+   * opaque `X-Participant-Token`; the merchant surface never needs it.
+   */
+  headers?: Record<string, string>;
   /** Internal: `false` on auth endpoints so a 401 cannot trigger a refresh loop. */
   retryOnUnauthorized?: boolean;
 };
@@ -116,8 +125,16 @@ async function send<T>(
   const tenantId = options.tenantId ?? bridge?.getTenantId() ?? null;
   if (tenantId) headers.set("X-Tenant-Id", tenantId);
 
-  let body: string | undefined;
-  if (options.body !== undefined) {
+  for (const [name, value] of Object.entries(options.headers ?? {})) {
+    headers.set(name, value);
+  }
+
+  let body: BodyInit | undefined;
+  if (options.body instanceof FormData) {
+    // The browser must set the multipart boundary itself, so Content-Type stays
+    // unset for file uploads.
+    body = options.body;
+  } else if (options.body !== undefined) {
     headers.set("Content-Type", "application/json");
     body = JSON.stringify(options.body);
   }
