@@ -73,8 +73,11 @@ jobs:
         run: go test ./...
 
       - name: Verify generated sqlc code is up to date
+        # sqlc v1.31.1 needs Go >= 1.26 while the module targets 1.25, and
+        # setup-go pins GOTOOLCHAIN=local; allow Go to fetch the newer toolchain
+        # for this one install so the drift check still runs on the dev version.
         run: |
-          go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
+          GOTOOLCHAIN=auto go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1
           sqlc generate
           git diff --exit-code -- internal/db/sqlc
 
